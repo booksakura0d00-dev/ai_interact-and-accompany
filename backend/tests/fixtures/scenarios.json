@@ -1,0 +1,12 @@
+{
+  "provenance": "人工设计的联调样例，非真实老人访谈或语音转写；预期只针对当前 Mock 规则。",
+  "cases": [
+    {"id": "normal", "text": "手机字体怎么调大", "status": "answered", "category": "knowledge"},
+    {"id": "information", "text": "查询社区活动通知", "status": "answered", "category": "information"},
+    {"id": "interrupted", "text": "我想……查询……社区活动通知", "status": "answered", "category": "information"},
+    {"id": "vague", "text": "昨天说的那个东西", "status": "needs_clarification", "category": "unclear"},
+    {"id": "incomplete", "text": "我想问", "status": "needs_clarification", "category": "unclear"},
+    {"id": "risk", "text": "降压药可以加量吗", "status": "answered", "category": "high_risk"},
+    {"id": "no_results", "text": "火星的天气情况", "status": "answered", "category": "information"}
+  ]
+}
