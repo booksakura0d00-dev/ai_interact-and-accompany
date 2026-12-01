@@ -1,6 +1,6 @@
 # AI 适老化信息无障碍助手
 
-本目录交付 Person 1 的后端工程底座。原有 `TEAM_PLAN.md` 保留不变。默认完全离线，以明确标记的 Mock 数据演示文字问答、追问、确认与纠正。真实 LLM 适配器已实现，但尚未使用真实密钥验证；语音、知乎检索和前端由对应成员接入。
+本目录交付 Person 1 的后端工程底座。原有 `TEAM_PLAN.md` 保留不变。默认完全离线，以明确标记的 Mock 数据演示文字问答、追问、确认与纠正。真实 LLM 适配器已通过 DeepSeek 小样本调用验证；语音、知乎检索和前端由对应成员接入。
 
 ## 快速启动（Windows PowerShell）
 
@@ -64,6 +64,45 @@ macOS/Linux 使用 `python3 -m venv .venv`，将上述 Python 路径改为 `.ven
 第一条运行自动测试；第二条会在本机临时端口启动真正的 Uvicorn，通过 HTTP 完成问答→追问→确认→纠正，并自动关闭自己启动的进程。所有测试均无需真实服务或密钥。实测记录见 [验证记录](docs/VERIFICATION.md)。
 
 ## 配置真实模型
+
+DeepSeek 官方 API 配置示例：在本地 `backend/.env` 填写自己的密钥。以下均为公开参数或空白占位，不是真实密钥：
+
+```dotenv
+LLM_MODE=openai_compatible
+LLM_API_KEY=
+LLM_MODEL=deepseek-flash
+LLM_BASE_URL=https://api.deepseek.com
+LLM_JSON_MODE=true
+LLM_THINKING=disabled
+LLM_MAX_TOKENS=4096
+LLM_TIMEOUT_SECONDS=60
+```
+
+`LLM_THINKING=disabled` 显式关闭思考，用作意图识别和简短回答的起步配置；可改 `enabled` 比较质量与耗时。`default` 表示不发送该字段，采用供应商默认行为。该开关目前统一作用于 analyze/answer。真实 HTTP 请求直接发送 `thinking`，不使用 SDK 的 `extra_body` 包装。模型、JSON 输出和 thinking 参数依据 [DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/)、[思考模式](https://api-docs.deepseek.com/guides/thinking_mode/) 与 [JSON Output](https://api-docs.deepseek.com/guides/json_mode/) 文档核对。
+
+密钥留空时真实模式不能启动，这是预期的配置保护。填写后先运行下面的第一条，它只检查配置、不会联网；第二条会真实调用且可能计费，最多 12 次，不自动重试或回退到 Mock：
+
+```powershell
+.\.venv\Scripts\python.exe scripts/test_deepseek_live.py
+# 确认需要进行真实测试时才执行：
+.\.venv\Scripts\python.exe scripts/test_deepseek_live.py --run
+```
+
+真实测试通过同一个 Provider 与 DialogueService 检查连接、意图 JSON、模拟资料中文回答、模糊表达、多轮上下文及周六→周日纠正；输出各调用及总体耗时，资料始终标记为 Mock。2026-12-01 的小样本真实调用已通过，详细结果及限制见 [验证记录](docs/VERIFICATION.md)，不代表生产稳定性。超时、鉴权、额度、限流、空白、非法 JSON、截断等故障通过离线注入验证，不故意向官方接口发送错误请求。`finish_reason=length` 返回 `LLM_OUTPUT_TRUNCATED`，即使 content 恰好可解析也不会接受。
+
+已配置真实 `.env` 后，离线回归测试可在 PowerShell 临时设置模式，运行完恢复：
+
+```powershell
+$previousLlmMode = $env:LLM_MODE
+try {
+    $env:LLM_MODE = 'mock'
+    .\.venv\Scripts\python.exe -m pytest -q
+} finally {
+    $env:LLM_MODE = $previousLlmMode
+}
+```
+
+环境变量优先于 `.env`；启动真实服务前，确认终端中没有遗留的 `LLM_MODE=mock`。真实模式仍使用同一条 Uvicorn 启动命令，不能以健康检查成功代替实际 API 连接验证。
 
 编辑 `backend/.env`：设置 `LLM_MODE=openai_compatible`、`LLM_BASE_URL`（以供应商 API 根路径为准，通常包含 `/v1`）、`LLM_MODEL` 和 `LLM_API_KEY`。重启服务生效。配置文件按代码所在路径读取，环境变量优先于 `.env`；真实模式缺少密钥或模型名会直接启动失败，不会悄悄退回 Mock。
 

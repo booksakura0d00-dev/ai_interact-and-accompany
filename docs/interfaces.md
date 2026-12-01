@@ -34,6 +34,8 @@
 
 `confirmed=false` 且没有更正文本：否认当前候选，继续补充需求。`confirmed=true` 且 `can_confirm=false`：不会凭空生成候选，仍请求补充。两个请求模型均拒绝未声明的额外字段。
 
+确认候选不代表条件齐全。确认后若仍缺信息，返回 `needs_clarification` 和 `can_confirm=false`，前端应引导输入补充内容，不能继续用“是的”代替缺项。可用 `/chat` 提交补充，或 `/confirm` 提交 `confirmed=false` 和 `corrected_text`。局部修正保留任务背景，明确新请求才切换任务；每轮追问仍返回新的 confirmation_id。请求及响应字段未改变。
+
 两条 POST 共用 200 响应格式：
 
 | 字段 | 类型 | 含义 |
@@ -92,6 +94,7 @@
 | 504 | LLM_TIMEOUT / KNOWLEDGE_TIMEOUT | 保留输入，提示重试 |
 | 503 | LLM_UNAVAILABLE / KNOWLEDGE_UNAVAILABLE | 检查服务配置；按 retryable 决定是否允许重试 |
 | 502 | LLM_INVALID_RESPONSE | 模型输出未满足契约 |
+| 502 | LLM_OUTPUT_TRUNCATED | 输出被截断；调整 token 上限或思考配置后再人工重试 |
 | 500 | INTERNAL_ERROR | 通用脱敏错误，联系维护者 |
 | 404/405 等 | HTTP_ERROR | 路径或方法错误 |
 

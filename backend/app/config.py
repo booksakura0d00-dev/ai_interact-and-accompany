@@ -14,6 +14,9 @@ class Settings(BaseModel):
     llm_model: str = ""
     llm_timeout_seconds: float = Field(default=20, gt=0, le=120)
     llm_json_mode: bool = False
+    # default 不发送供应商扩展字段，保持通用兼容性。
+    llm_thinking: Literal["default", "disabled", "enabled"] = "default"
+    llm_max_tokens: int | None = Field(default=None, ge=1, le=393216)
     intent_confidence_threshold: float = Field(default=.75, ge=0, le=1)
     session_ttl_seconds: int = Field(default=1800, ge=1)
     session_max_count: int = Field(default=500, ge=1)
