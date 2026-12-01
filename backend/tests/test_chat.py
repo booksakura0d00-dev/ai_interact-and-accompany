@@ -147,7 +147,9 @@ def test_low_confidence_always_clarifies():
     with TestClient(create_app(Settings(), llm=LowConfidence())) as client:
         result = send(client, "帮我调字")
         assert result["status"] == "needs_clarification" and result["can_confirm"]
-        assert confirm(client, result).json()["status"] == "answered"
+        followup = confirm(client, result).json()
+        assert followup["status"] == "needs_clarification"
+        assert not followup["can_confirm"]
 
 
 def test_high_risk_never_calls_model_or_search():

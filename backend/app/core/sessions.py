@@ -16,6 +16,9 @@ class Session:
     pending: IntentResult | None = None
     confirmation_id: UUID | None = None
     turn: int = 0
+    # 用户已接受话题，但仍须补充信息；此时重复点“是”不能完成任务。
+    awaiting_details: bool = False
+    replacements: list[tuple[str, str]] = field(default_factory=list)
     touched: float = field(default_factory=monotonic)
     busy: bool = False
 

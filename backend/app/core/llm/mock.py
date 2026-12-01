@@ -2,6 +2,7 @@ import re
 from app.schemas.chat import Message
 from app.schemas.intent import IntentCategory, IntentResult
 from app.schemas.knowledge import KnowledgeResult
+from app.core.corrections import resolve_correction
 
 
 class MockLLM:
@@ -9,6 +10,16 @@ class MockLLM:
     is_mock = True
 
     async def analyze(self, text: str, history: list[Message], last_query: str | None) -> IntentResult:
+        if last_query and text != last_query:
+            correction = resolve_correction(text, last_query)
+            if correction.kind == "replace":
+                text = correction.text
+            elif correction.kind == "partial" and not any(word in text for word in ("那个", "那個", "昨天说的", "不知道怎么说")):
+                # Mock 只拼接明确补充，不能声称理解任意自然语言纠错。
+                if any(word in text for word in ("不是", "改成", "改为", "改到", "换成")):
+                    return IntentResult(category=IntentCategory.unclear, summary="需要明确修改条件", confidence=.2,
+                        needs_confirmation=True, clarification_question="请用“不是原条件，是新条件”告诉我具体要改哪一项。")
+                text = (last_query + "；补充条件：" + text)[:2000]
         compact = re.sub(r"[\s，。！？、…,.!?]", "", text)
         vague = len(compact) < 4 or any(w in compact for w in ("那个", "那個", "那个东西", "昨天说的", "不知道怎么说")) or compact in {"帮我查一下", "帮我看看", "我想问", "我想知道"}
         if vague:
