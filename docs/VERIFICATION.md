@@ -78,6 +78,50 @@
 
 所有模型、检索与语音测试使用显式 Mock 或注入故障。未配置或调用真实模型、知乎检索、ASR/TTS，不代表第三方账户、配额、网络、模型能力已经验证。没有前端、真实老年用户测试或真实来源核查结果；没有生成准确率数据。自动测试的通过率不等于产品在真实用户上的准确率。
 
+---
+
+# Person 2 语音模块验证记录
+
+## 2026-12-04 离线测试与官方文档核对（未做真机验证）
+
+设备：当前 Windows 工作区；解释器为应用受管 Python。未配置 `SPEECH_API_KEY`，`SPEECH_MODE` 保持默认 `mock`。
+
+| 命令（仓库根目录） | 结果 |
+| --- | --- |
+| `python -m pytest -q backend/tests/test_speech.py` | 50 passed |
+| `python -m pytest -q` | 131 passed（P1 原有 81 项无回归） |
+| `python scripts/smoke_test.py` | PASS：真实 TCP / Uvicorn，mock 模式，7 项检查 |
+| `python scripts/speech_live_check.py` | exit 2：`SPEECH_MODE 不是 qwen，真机验证未执行`（预期行为） |
+
+同日对照阿里云百炼官方文档逐条核对请求契约，修正了三处会导致真机直接 400 的实现错误：
+
+1. ASR 请求体缺少官方必填的 `parameters.format`（应为音频实际容器）。
+2. 用 Qwen-Audio 的原生 `input.messages` 结构去调 `qwen3-asr-flash`，而该模型走 OpenAI 兼容 `/chat/completions` + `asr_options`。
+3. 把语速当成"供应商无参数"，实际官方 `input.rate` 支持 0.5–2.0 数值语速。
+
+修正后新增 `SPEECH_ASR_PROTOCOL` 区分两套协议，并在配置校验里拦住"协议与域名不匹配"，避免错误流到演示现场。
+详细对照见 `docs/PERSON2_SPEECH.md` 第 12 节。
+
+## 语音模块证据边界
+
+以上全部是离线 Mock 传输与注入故障的结果，**没有一次真实百炼调用**。因此以下均未验证：
+账户与业务空间权限、ASR 模型是否已单独开通、配额、网络可达性、真实首字延迟与合成耗时、
+方言与低音量录音的识别率、webm 上传在真机的实际表现。也**没有真实老人录音**的准确率数据。
+
+真机跑完 `scripts/speech_live_check.py` 后，请把原始输出（含失败）追加到本节，不要美化。
+
+### 听损模拟脚本的独立复现（2026-12-04）
+
+为避免"文档里的数字是抄来的"，用自造双音样本（300 Hz + 5200 Hz，16 kHz/16 bit 单声道，1 秒）重新测了一遍：
+
+| 样本 | 300 Hz 幅值 | 5200 Hz 幅值 |
+| --- | --- | --- |
+| 原始 | 5999.4 | 3999.8 |
+| `presbycusis`（低通 4 kHz） | 5999.4 | 494.3 |
+
+低频完全不变、高频衰减约 18 dB，与 `docs/PERSON2_SPEECH.md` 第 9 节的机制描述一致。
+仍然要说清楚：这是面向演示的感知模拟，不是听力学测量，不能当成临床数据或患者实测。
+
 ## 团队复测建议
 
 Person 2 和 Person 3 替换实现后各自运行模块测试，并由 Person 1 复测此闭环；Person 4 在实际演示浏览器核对来源、Mock 提示、错误和确认按钮；Person 5 记录真实设备、样例来源与实际结果，完成全队验收。

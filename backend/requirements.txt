@@ -4,3 +4,5 @@ uvicorn>=0.30,<1
 httpx>=0.27,<1
 python-dotenv>=1.0,<2
 pytest>=8,<10
+# Person 2：FastAPI 解析 multipart 音频上传所需
+python-multipart>=0.0.9,<1

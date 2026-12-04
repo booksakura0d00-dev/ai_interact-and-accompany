@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
-from app.api.routes import chat, health
+from app.api.routes import chat, health, speech as speech_routes
 from app.config import Settings
 from app.core.dialogue import DialogueService
 from app.core.errors import AppError
@@ -14,24 +14,37 @@ from app.core.llm.mock import MockLLM
 from app.core.llm.provider import OpenAICompatibleLLM
 from app.integrations.knowledge.base import KnowledgeService
 from app.integrations.knowledge.mock import MockKnowledgeService
+from app.integrations.speech.base import SpeechService
+from app.integrations.speech.mock import MockSpeechService
+from app.integrations.speech.qwen import QwenSpeechService
+from app.integrations.speech.settings import SpeechSettings
 from app.schemas.common import ErrorDetail, ErrorResponse
 
 
-def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None, knowledge: KnowledgeService | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, llm: LLMClient | None = None, knowledge: KnowledgeService | None = None,
+    speech: SpeechService | None = None, speech_settings: SpeechSettings | None = None,
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         config = settings or Settings.from_env()
         provider = llm if llm is not None else (MockLLM() if config.llm_mode == "mock" else OpenAICompatibleLLM(config))
         app.state.settings = config
         app.state.dialogue = DialogueService(config, provider, knowledge if knowledge is not None else MockKnowledgeService())
+        app.state.speech_settings = speech_config
+        app.state.speech = speech if speech is not None else (
+            MockSpeechService() if speech_config.speech_mode == "mock" else QwenSpeechService(speech_config)
+        )
         yield
         app.state.dialogue.store.sessions.clear()
 
     app = FastAPI(title="适老化信息助手 · Person 1", version="0.1.0", lifespan=lifespan)
     # 环境校验在创建应用时完成；不记录配置值或对话内容。
     config = settings or Settings.from_env()
+    speech_config = speech_settings or SpeechSettings.from_env()
     app.include_router(health.router)
     app.include_router(chat.router)
+    app.include_router(speech_routes.router)
 
     def error_response(code: str, message: str, status: int, retryable: bool = False):
         body = ErrorResponse(error=ErrorDetail(code=code, message=message, retryable=retryable))
