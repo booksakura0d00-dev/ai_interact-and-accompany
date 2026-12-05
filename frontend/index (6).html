@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
+<title>AI 陪伴助手 · 适老化信息无障碍</title>
+<style>
+/* ============================================================
+   主题变量（高对比度切换只改变量）
+   ============================================================ */
+:root{
+  --scale: 1;
+  --bg: #eaf0f9;
+  --panel: #ffffff;
+  --home-1: #f6faff;
+  --home-2: #e7f0fb;
+  --ink: #16243a;
+  --ink-soft: #5b6b82;
+  --line: #d3deee;
+  --brand: #2b5bb8;
+  --brand-deep: #1d4496;
+  --brand-soft: #e8effc;
+  --brand-ink: #ffffff;
+  --accent: #ef8f35;
+  --accent-deep: #d9751d;
+  --accent-soft: #fff1e2;
+  --user-bubble: #2b5bb8;
+  --user-ink: #ffffff;
+  --warn-bg: #fff5e8;
+  --warn-ink: #8a5210;
+  --warn-line: #e8b573;
+  --risk-bg: #fdecec;
+  --risk-ink: #9c2222;
+  --ok: #17663a;
+  --shadow: 0 10px 30px rgba(28,58,110,.10);
+  --shadow-sm: 0 4px 14px rgba(28,58,110,.08);
+  --radius: 22px;
+  /* 四张功能卡配色 */
+  --c1:#2f6fd0; --c2:#e0812f; --c3:#219772; --c4:#7a5cc0;
+}
+
+/* 高对比度：黑底 + 白字 + 黄色强调，所有按钮黄底黑字，保证可读 */
+body.hc{
+  --bg:#000000;
+  --panel:#050505;
+  --home-1:#000000; --home-2:#000000;
+  --ink:#ffffff;
+  --ink-soft:#f2f2f2;
+  --line:#ffffff;
+  --brand:#ffe600;
+  --brand-deep:#ffe600;
+  --brand-soft:#000000;
+  --brand-ink:#000000;
+  --accent:#ffe600;
+  --accent-deep:#ffe600;
+  --accent-soft:#000000;
+  --user-bubble:#ffe600;
+  --user-ink:#000000;
+  --warn-bg:#000000;
+  --warn-ink:#ffe600;
+  --warn-line:#ffe600;
+  --risk-bg:#3a0000;
+  --risk-ink:#ff9a9a;
+  --ok:#7dffa8;
+  --shadow:0 0 0 2px #ffffff;
+  --shadow-sm:0 0 0 2px #ffffff;
+  --c1:#ffe600; --c2:#ffe600; --c3:#ffe600; --c4:#ffe600;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif;
+  background:var(--bg); color:var(--ink);
+  font-size:calc(18px * var(--scale)); line-height:1.6;
+  -webkit-text-size-adjust:100%;
+}
+button,textarea,input{font-family:inherit;}
+button{cursor:pointer;}
+
+/* ============ 外层容器 ============ */
+.app{
+  width:100%; max-width:480px; min-height:100vh; margin:0 auto;
+  background:var(--panel); display:flex; flex-direction:column;
+  position:relative; box-shadow:var(--shadow); overflow:hidden;
+}
+@media (min-width:520px) and (max-width:819px){
+  body{padding:18px 0;}
+  .app{max-width:660px; min-height:calc(100vh - 36px); border-radius:28px;}
+}
+@media (min-width:820px){
+  body{padding:26px 0;}
+  .app{max-width:1080px; min-height:calc(100vh - 52px); border-radius:26px;}
+  h1{font-size:calc(30px * var(--scale));}
+  .desktop-tip{display:flex !important;}
+}
+
+/* ============================================================
+   首页
+   ============================================================ */
+#home{min-height:100vh; display:flex; flex-direction:column; background:linear-gradient(160deg,var(--home-1),var(--home-2));}
+@media (min-width:820px){ #home{min-height:calc(100vh - 52px);} }
+
+.home-top{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:calc(16px * var(--scale)) calc(18px * var(--scale));
+}
+.brand{display:flex; align-items:center; gap:12px;}
+.brand-logo{
+  width:calc(50px * var(--scale)); height:calc(50px * var(--scale)); border-radius:16px;
+  background:var(--brand); color:var(--brand-ink);
+  display:flex; align-items:center; justify-content:center;
+  font-size:calc(26px * var(--scale)); font-weight:900; box-shadow:var(--shadow-sm);
+}
+.brand-name{font-size:calc(19px * var(--scale)); font-weight:900; letter-spacing:.5px;}
+.brand-sub{font-size:calc(12px * var(--scale)); color:var(--ink-soft);}
+.mode-pill{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:calc(12px * var(--scale)); font-weight:800;
+  padding:6px 12px; border-radius:999px;
+  background:var(--brand-soft); color:var(--brand); border:1.5px solid var(--brand);
+}
+.mode-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--brand);}
+body.hc .mode-pill{background:#000;color:#ffe600;border-color:#ffe600;}
+body.hc .mode-pill .dot{background:#ffe600;}
+
+.home-hero{padding:calc(10px * var(--scale)) calc(20px * var(--scale)) calc(6px);}
+.home-hero h1{margin:0 0 8px; font-size:calc(28px * var(--scale)); line-height:1.3; font-weight:900;}
+.home-hero p{margin:0; color:var(--ink-soft); font-size:calc(16px * var(--scale));}
+
+.section-label{
+  padding:calc(14px * var(--scale)) calc(20px * var(--scale)) 8px;
+  font-size:calc(14px * var(--scale)); font-weight:800; color:var(--ink-soft);
+}
+
+.features{
+  display:grid; grid-template-columns:repeat(2,1fr);
+  gap:calc(12px * var(--scale)); padding:0 calc(18px * var(--scale));
+}
+@media (min-width:820px){ .features{grid-template-columns:repeat(4,1fr);} }
+.feature{
+  background:var(--panel); border:2px solid var(--line); border-radius:var(--radius);
+  padding:calc(18px * var(--scale)) calc(14px * var(--scale));
+  text-align:left; box-shadow:var(--shadow-sm);
+  display:flex; flex-direction:column; gap:8px;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.feature:active{transform:scale(.97);}
+@media (hover:hover){ .feature:hover{transform:translateY(-3px); box-shadow:var(--shadow);} }
+.feature-icon{
+  width:calc(52px * var(--scale)); height:calc(52px * var(--scale)); border-radius:16px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:calc(27px * var(--scale)); color:#fff; font-weight:900;
+}
+body.hc .feature-icon{background:#000 !important; border:2px solid #ffe600; color:#ffe600;}
+.feature.f1 .feature-icon{background:var(--c1);}
+.feature.f2 .feature-icon{background:var(--c2);}
+.feature.f3 .feature-icon{background:var(--c3);}
+.feature.f4 .feature-icon{background:var(--c4);}
+.feature-title{font-size:calc(18px * var(--scale)); font-weight:900;}
+.feature-desc{font-size:calc(13px * var(--scale)); color:var(--ink-soft); line-height:1.45;}
+
+.honest-note{
+  margin:calc(16px * var(--scale)) calc(18px * var(--scale)) 0;
+  font-size:calc(12px * var(--scale)); color:var(--ink-soft);
+  border:1.5px dashed var(--line); border-radius:14px; padding:10px 12px;
+}
+
+/* 首页底部：核心语音按钮 */
+.home-foot{
+  margin-top:auto; padding:calc(18px * var(--scale)) calc(18px * var(--scale)) calc(24px * var(--scale));
+}
+.big-mic{
+  width:100%; min-height:calc(76px * var(--scale)); border:none; border-radius:22px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-deep)); color:#fff;
+  font-size:calc(22px * var(--scale)); font-weight:900;
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  box-shadow:0 8px 22px rgba(224,129,47,.35);
+}
+body.hc .big-mic{background:#ffe600; color:#000; border:3px solid #fff;}
+.big-mic .ring{
+  width:calc(34px * var(--scale)); height:calc(34px * var(--scale)); border-radius:50%;
+  background:rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center;
+  font-size:calc(20px * var(--scale));
+}
+body.hc .big-mic .ring{background:#000; color:#ffe600;}
+.home-foot .foot-tip{text-align:center; font-size:calc(12px * var(--scale)); color:var(--ink-soft); margin-top:10px;}
+
+/* ============================================================
+   聊天页
+   ============================================================ */
+#chat{min-height:100vh; display:flex; flex-direction:column;}
+@media (min-width:820px){ #chat{min-height:calc(100vh - 52px);} }
+
+header{
+  position:sticky; top:0; z-index:20;
+  background:var(--brand); color:var(--brand-ink);
+  padding:calc(12px * var(--scale)) calc(14px * var(--scale));
+  display:flex; align-items:center; gap:10px;
+}
+body.hc header{background:#000; border-bottom:3px solid #ffe600;}
+.title-wrap{flex:1; min-width:0;}
+h1{font-size:calc(20px * var(--scale)); margin:0; font-weight:900;}
+.subtitle{font-size:calc(12px * var(--scale)); opacity:.92; margin-top:2px;}
+.hdr-btn{
+  background:rgba(255,255,255,.16); color:var(--brand-ink);
+  border:2px solid rgba(255,255,255,.6);
+  border-radius:14px; min-width:calc(52px * var(--scale)); min-height:calc(52px * var(--scale));
+  font-size:calc(15px * var(--scale)); font-weight:800;
+  display:flex; align-items:center; justify-content:center;
+}
+/* 首页浅色背景上的设置按钮 */
+.hdr-btn-light{background:var(--panel); color:var(--brand); border-color:var(--brand); min-width:calc(46px * var(--scale)); min-height:calc(46px * var(--scale));}
+/* 高对比度修复：所有顶部按钮改为黄底黑字，彻底避免黑底黑字 */
+body.hc .hdr-btn, body.hc .hdr-btn-light{background:#ffe600 !important; color:#000 !important; border-color:#ffe600 !important;}
+.hdr-btn:active{transform:scale(.95);}
+
+.desktop-tip{
+  display:none; align-items:center; gap:10px;
+  padding:10px calc(18px * var(--scale));
+  background:var(--brand-soft); border-bottom:2px solid var(--line);
+  font-size:calc(13px * var(--scale)); color:var(--ink-soft);
+}
+.desktop-tip b{color:var(--ink);}
+
+#messages{
+  flex:1; padding:calc(18px * var(--scale)) calc(14px * var(--scale)) calc(12px);
+  overflow-y:auto; display:flex; flex-direction:column;
+  gap:calc(16px * var(--scale)); -webkit-overflow-scrolling:touch;
+}
+@media (min-width:820px){ #messages{width:100%; max-width:900px; margin:0 auto;} }
+.row{display:flex; gap:10px; align-items:flex-start;}
+.row.user{justify-content:flex-end;}
+.row.bot{justify-content:flex-start;}
+.avatar{
+  flex:0 0 auto; width:calc(40px * var(--scale)); height:calc(40px * var(--scale));
+  border-radius:14px; background:var(--brand); color:var(--brand-ink);
+  display:flex; align-items:center; justify-content:center;
+  font-size:calc(21px * var(--scale)); font-weight:900;
+}
+body.hc .avatar{background:#ffe600; color:#000;}
+.bubble{
+  max-width:84%; padding:calc(14px * var(--scale)) calc(16px * var(--scale));
+  border-radius:var(--radius); font-size:calc(18px * var(--scale)); word-break:break-word;
+}
+@media (min-width:820px){ .bubble{max-width:78%;} }
+.row.bot .bubble{background:var(--panel); color:var(--ink); border:2px solid var(--line); border-top-left-radius:6px;}
+.row.user .bubble{background:var(--user-bubble); color:var(--user-ink); border-top-right-radius:6px;}
+.bubble .who{font-size:calc(12px * var(--scale)); opacity:.75; margin-bottom:4px; font-weight:800;}
+
+/* 示例标签（弱化技术术语） */
+.demo-tag{
+  display:inline-block; font-size:calc(11px * var(--scale)); font-weight:800;
+  color:var(--warn-ink); background:var(--warn-bg);
+  border:1px solid var(--warn-line); border-radius:999px;
+  padding:2px 10px; margin-bottom:10px;
+}
+
+/* 回答正文富排版 */
+.msg-p{margin:0 0 12px;}
+.msg-p:last-child{margin-bottom:0;}
+.steps{display:flex; flex-direction:column; gap:8px; margin:4px 0 12px;}
+.step{display:flex; gap:10px; align-items:flex-start;}
+.step-num{
+  flex:0 0 auto; width:calc(28px * var(--scale)); height:calc(28px * var(--scale));
+  border-radius:9px; background:var(--brand-soft); color:var(--brand);
+  font-weight:900; font-size:calc(14px * var(--scale));
+  display:flex; align-items:center; justify-content:center;
+}
+body.hc .step-num{background:#000; color:#ffe600; border:1.5px solid #ffe600;}
+.step-txt{flex:1; padding-top:2px;}
+
+/* 朗读按钮（醒目） */
+.speak-btn{
+  margin-top:6px; display:inline-flex; align-items:center; gap:8px;
+  background:var(--accent); color:#fff;
+  border:none; border-radius:14px; min-height:calc(48px * var(--scale));
+  padding:0 calc(18px * var(--scale));
+  font-size:calc(16px * var(--scale)); font-weight:900;
+}
+body.hc .speak-btn{background:#ffe600; color:#000; border:2px solid #fff;}
+.speak-btn:active{transform:scale(.96);}
+.speak-btn.playing{background:var(--brand); color:var(--brand-ink);}
+body.hc .speak-btn.playing{background:#fff; color:#000;}
+
+/* 来源折叠 */
+.src-wrap{margin-top:12px;}
+.src-toggle{
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--brand-soft); color:var(--brand);
+  border:1.5px solid var(--brand); border-radius:12px;
+  min-height:calc(42px * var(--scale)); padding:0 calc(14px * var(--scale));
+  font-size:calc(14px * var(--scale)); font-weight:800;
+}
+body.hc .src-toggle{background:#000; color:#ffe600; border-color:#ffe600;}
+.src-box{margin-top:10px; display:flex; flex-direction:column; gap:8px;}
+.src-title-label{font-size:calc(12px * var(--scale)); font-weight:800; color:var(--ink-soft);}
+.source{
+  display:block; text-decoration:none; color:var(--ink);
+  background:var(--bg); border:1.5px solid var(--line);
+  border-radius:14px; padding:calc(10px * var(--scale)) calc(12px * var(--scale));
+}
+a.source:active{background:var(--brand-soft);}
+.source .s-t{font-weight:900; font-size:calc(15px * var(--scale));}
+.source .s-n{font-size:calc(12px * var(--scale)); color:var(--ink-soft); margin:2px 0 4px;}
+.source .s-s{font-size:calc(14px * var(--scale)); color:var(--ink-soft);}
+
+/* 警告 / 风险 */
+.note{
+  margin-top:10px; border-radius:14px; padding:calc(10px * var(--scale)) calc(12px * var(--scale));
+  font-size:calc(14px * var(--scale)); font-weight:700;
+}
+.note.warn{background:var(--warn-bg); color:var(--warn-ink); border:1.5px solid var(--warn-line);}
+.note.risk{background:var(--risk-bg); color:var(--risk-ink); border:1.5px solid var(--risk-ink); font-weight:900;}
+
+/* 追问按钮组 */
+.ask-actions{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
+.btn{
+  border:none; border-radius:16px; min-height:calc(58px * var(--scale));
+  padding:0 calc(18px * var(--scale)); font-size:calc(17px * var(--scale));
+  font-weight:900; flex:1; min-width:130px;
+}
+.btn.primary{background:var(--brand); color:var(--brand-ink);}
+body.hc .btn.primary{background:#ffe600; color:#000;}
+.btn.primary:active{background:var(--brand-deep);}
+.btn.ghost{background:var(--panel); color:var(--brand); border:2.5px solid var(--brand);}
+body.hc .btn.ghost{color:#ffe600; border-color:#ffe600;}
+.btn:disabled{opacity:.5; cursor:default;}
+
+.restart{
+  align-self:center; margin:4px auto;
+  background:transparent; color:var(--ink-soft); border:1.5px dashed var(--line);
+  border-radius:12px; padding:8px 16px; font-size:calc(13px * var(--scale)); font-weight:800;
+}
+body.hc .restart{color:#ffe600; border-color:#ffe600;}
+
+/* ============ 底部输入区：语音为核心 ============ */
+footer{
+  position:sticky; bottom:0; z-index:20;
+  background:var(--panel); border-top:2px solid var(--line);
+  padding:calc(10px * var(--scale)) calc(12px * var(--scale)) calc(12px * var(--scale));
+}
+.voice-primary{
+  width:100%; min-height:calc(64px * var(--scale)); border:none; border-radius:18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-deep)); color:#fff;
+  font-size:calc(19px * var(--scale)); font-weight:900;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  box-shadow:0 6px 16px rgba(224,129,47,.28);
+}
+body.hc .voice-primary{background:#ffe600; color:#000; border:2px solid #fff;}
+.voice-primary.recording{background:var(--risk-bg); color:var(--risk-ink); border:2px solid var(--risk-ink); animation:micPulse 1s infinite;}
+body.hc .voice-primary.recording{background:#3a0000; color:#ff9a9a; border-color:#ff9a9a;}
+@keyframes micPulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+
+.type-toggle{
+  display:block; margin:8px auto 0; background:transparent; border:none;
+  color:var(--ink-soft); font-size:calc(13px * var(--scale)); font-weight:800; text-decoration:underline;
+}
+body.hc .type-toggle{color:#ffe600;}
+.input-row{display:flex; gap:8px; align-items:flex-end; margin-top:8px;}
+.input-row.hidden{display:none;}
+textarea{
+  flex:1; resize:none; height:calc(56px * var(--scale));
+  border:2.5px solid var(--line); border-radius:14px;
+  padding:calc(10px * var(--scale)) calc(12px * var(--scale));
+  font-size:calc(18px * var(--scale)); color:var(--ink);
+  background:var(--panel); line-height:1.35;
+}
+textarea:focus{outline:none; border-color:var(--brand);}
+.send{
+  flex:0 0 auto; min-width:calc(84px * var(--scale)); height:calc(56px * var(--scale));
+  background:var(--brand); color:var(--brand-ink); border:none; border-radius:14px;
+  font-size:calc(18px * var(--scale)); font-weight:900;
+}
+body.hc .send{background:#ffe600; color:#000;}
+.send:disabled{opacity:.5;}
+.edit-hint{font-size:calc(13px * var(--scale)); color:var(--warn-ink); font-weight:800; margin-bottom:6px;}
+.cancel-edit{background:transparent;border:none;color:var(--ink-soft);text-decoration:underline;font-size:calc(13px*var(--scale));margin-left:8px;}
+
+.speech-status{
+  display:none; align-items:center; gap:10px;
+  padding:10px calc(14px * var(--scale)); margin-bottom:8px;
+  background:var(--warn-bg); color:var(--warn-ink);
+  border:1.5px solid var(--warn-line); border-radius:12px;
+  font-size:calc(14px * var(--scale)); font-weight:800;
+}
+.speech-status.show{display:flex;}
+.speech-status .dot{width:12px;height:12px;border-radius:50%;background:var(--risk-ink);flex:0 0 auto;animation:micPulse 1s infinite;}
+
+/* ============ 设置面板 ============ */
+.mask{
+  position:absolute; inset:0; background:rgba(0,0,0,.5); z-index:40;
+  display:none; align-items:flex-end;
+}
+.mask.show{display:flex;}
+.sheet{
+  width:100%; background:var(--panel); color:var(--ink);
+  border-radius:26px 26px 0 0; padding:calc(20px * var(--scale));
+  border-top:4px solid var(--brand); max-height:86%; overflow-y:auto;
+}
+.sheet h2{margin:0 0 14px; font-size:calc(21px * var(--scale));}
+.set-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 0; border-bottom:1.5px solid var(--line);}
+.set-row:last-of-type{border-bottom:none;}
+.set-label{font-size:calc(16px * var(--scale)); font-weight:800;}
+.stepper{display:flex; align-items:center; gap:10px;}
+.stepper button{width:48px;height:48px;border-radius:12px;border:2px solid var(--brand);background:var(--panel);color:var(--brand);font-size:24px;font-weight:900;}
+body.hc .stepper button{color:#ffe600;border-color:#ffe600;}
+.seg{display:flex; border:2px solid var(--brand); border-radius:12px; overflow:hidden;}
+.seg button{border:none;background:var(--panel);color:var(--brand);padding:10px 14px;font-size:calc(14px*var(--scale));font-weight:800;}
+body.hc .seg button{color:#ffe600;}
+.seg button.on{background:var(--brand); color:var(--brand-ink);}
+body.hc .seg button.on{background:#ffe600; color:#000;}
+.api-input{width:100%; margin-top:8px; border:2px solid var(--line); border-radius:12px; padding:10px; font-size:calc(14px*var(--scale)); color:var(--ink); background:var(--panel);}
+.close-sheet{width:100%; margin-top:16px; min-height:54px; border:none; border-radius:14px; background:var(--ink); color:var(--panel); font-size:calc(16px*var(--scale)); font-weight:900;}
+body.hc .close-sheet{background:#ffe600; color:#000;}
+.tip{font-size:calc(12px*var(--scale)); color:var(--ink-soft); margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ==================== 首页 ==================== -->
+  <section id="home">
+    <div class="home-top">
+      <div class="brand">
+        <div class="brand-logo">✦</div>
+        <div>
+          <div class="brand-name">AI 陪伴助手</div>
+          <div class="brand-sub">大字 · 清晰 · 陪您一步步</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="mode-pill" id="modePill"><span class="dot"></span><span id="modePillText">练习模式</span></span>
+        <button class="hdr-btn hdr-btn-light btn-settings" aria-label="设置">设置</button>
+      </div>
+    </div>
+
+    <div class="home-hero">
+      <h1>您好，我能帮您什么？</h1>
+      <p>点一个按钮，或者直接对着手机说话，我来帮您找答案。</p>
+    </div>
+
+    <div class="section-label">常用功能 · 点一下就能开始</div>
+    <div class="features">
+      <button class="feature f1" data-scene="query">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div>
+        <div class="feature-title">帮我查一查</div>
+        <div class="feature-desc">查社区活动、政策、生活信息</div>
+      </button>
+      <button class="feature f2" data-scene="read">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h4.5a2.5 2.5 0 0 0 2.5-2.5z"/></svg></div>
+        <div class="feature-title">帮我读一读</div>
+        <div class="feature-desc">答案可以读出来给您听</div>
+      </button>
+      <button class="feature f3" data-scene="explain">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+        <div class="feature-title">帮我弄明白</div>
+        <div class="feature-desc">用大白话讲清楚，不着急</div>
+      </button>
+      <button class="feature f4" data-scene="speak">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></div>
+        <div class="feature-title">帮我说清楚</div>
+        <div class="feature-desc">说出来，我帮您记下来</div>
+      </button>
+    </div>
+
+    <div class="honest-note">说明：上面四个入口都会进入同一个问答助手，只是帮您更快开始；朗读和说话用到的是您手机/浏览器自带的功能。</div>
+
+    <div class="home-foot">
+      <button class="big-mic" id="homeMic"><span class="ring"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></span><span>按住这里，直接说话</span></button>
+      <div class="foot-tip">也可以点上面的功能卡片开始</div>
+    </div>
+  </section>
+
+  <!-- ==================== 聊天页 ==================== -->
+  <section id="chat" style="display:none;">
+    <header>
+      <button class="hdr-btn" id="backBtn" aria-label="返回首页">‹ 首页</button>
+      <div class="title-wrap">
+        <h1 id="chatTitle">AI 陪伴助手</h1>
+        <div class="subtitle">慢慢说，我认真听</div>
+      </div>
+      <button class="hdr-btn btn-font" aria-label="调整字号">A+</button>
+      <button class="hdr-btn btn-settings" aria-label="设置">设置</button>
+    </header>
+
+    <div class="desktop-tip">
+      <span>🖥️</span>
+      <span><b>使用提示：</b>点下方橙色按钮说话，或点"改用打字"输入文字；机器人回答后可点「读给我听」。</span>
+    </div>
+
+    <div id="messages" aria-live="polite"></div>
+
+    <footer>
+      <div class="speech-status" id="speechStatus"><span class="dot"></span><span id="speechStatusText">正在听您说话…说完点一下按钮</span></div>
+      <button class="voice-primary" id="micBtn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:4px;"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>点这里说话</button>
+      <button class="type-toggle" id="typeToggle">改用打字输入</button>
+      <div class="input-row hidden" id="inputRow">
+        <textarea id="input" rows="1" placeholder="在这里输入您想问的问题…"></textarea>
+        <button class="send" id="sendBtn">发送</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ==================== 设置面板 ==================== -->
+  <div class="mask" id="mask">
+    <div class="sheet">
+      <h2>设置</h2>
+      <div class="set-row">
+        <div><div class="set-label">字体大小</div><div class="tip">让文字更大更好读</div></div>
+        <div class="stepper">
+          <button id="fontMinus" aria-label="缩小">−</button>
+          <span id="fontVal" style="font-weight:800;min-width:46px;text-align:center;">100%</span>
+          <button id="fontPlus" aria-label="放大">+</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">高对比度</div><div class="tip">黑白强对比，更清楚</div></div>
+        <div class="seg">
+          <button id="hcOff" class="on">关</button>
+          <button id="hcOn">开</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">使用方式</div><div class="tip" id="modeTip">练习模式：内置示例，不用联网</div></div>
+        <div class="seg">
+          <button id="modeDemo" class="on">练习</button>
+          <button id="modeLive">正式</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">朗读语速</div><div class="tip">答案读出来的快慢</div></div>
+        <div class="seg">
+          <button id="speedSlow">慢</button>
+          <button id="speedNormal" class="on">正常</button>
+          <button id="speedFast">快</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">自动朗读</div><div class="tip">收到答案后自动读出来</div></div>
+        <div class="seg">
+          <button id="autoOff" class="on">关</button>
+          <button id="autoOn">开</button>
+        </div>
+      </div>
+      <div id="apiWrap" style="display:none;">
+        <div class="set-label">服务地址</div>
+        <input class="api-input" id="apiBase" value="http://127.0.0.1:8000">
+        <div class="tip">正式模式需连接服务：手机与电脑在同一网络，并填写电脑的局域网 IP</div>
+      </div>
+      <div class="tip" id="speechSupport" style="margin-top:14px;"></div>
+      <button class="close-sheet" id="closeSheet">完成</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   AI 陪伴助手 · Person 4 前端（单文件）
+   - 默认「练习模式(演示)」：内置样例，打开即可体验完整交互
+   - 「正式模式(真实)」：对接后端 FastAPI（契约见 docs/interfaces.md）
+   后端接口与数据结构保持不变：/api/v1/chat、/api/v1/confirm，snake_case 字段
+   ============================================================ */
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const msgs = $('#messages');
+const input = $('#input');
+const sendBtn = $('#sendBtn');
+
+const state = {
+  mode: 'demo',                 // 'demo'(练习) | 'live'(正式)
+  apiBase: 'http://127.0.0.1:8000',
+  scale: 1,
+  scene: 'query',               // query | read | explain | speak
+  sessionId: null,
+  confirmationId: null,
+  pendingQuery: '',
+  editMode: false,
+  busy: false,
+  speechRate: 1,
+  autoSpeak: false,
+  recognition: null,
+  recognizing: false,
+  speakBtn: null,
+};
+
+/* ---------- 工具 ---------- */
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(text !== undefined) n.textContent = text;   // textContent 防注入
+  return n;
+}
+function scrollBottom(){ requestAnimationFrame(()=>{ msgs.scrollTop = msgs.scrollHeight; }); }
+function isHttpUrl(u){ try{ const x=new URL(u); return x.protocol==='http:'||x.protocol==='https:'; }catch(e){ return false; } }
+function uid(){ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{ const r=Math.random()*16|0, v=c==='x'?r:(r&0x3|0x8); return v.toString(16); }); }
+const SPEAK_SVG = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:4px;"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 8a5 5 0 0 1 0 8"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const STOP_SPEAK_SVG = '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" style="vertical-align:-4px;margin-right:4px;"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
+const SPEAK_LABEL = SPEAK_SVG + '读给我听';
+const STOP_SPEAK_LABEL = STOP_SPEAK_SVG + '停止朗读';
+
+/* ---------- 回答正文：分段 + 编号步骤 富排版 ---------- */
+function renderBody(container, message){
+  const blocks = String(message||'').split(/\n{2,}/);
+  blocks.forEach(blk=>{
+    const lines = blk.split('\n').filter(l=>l.trim()!=='');
+    if(!lines.length) return;
+    // 逐行渲染：连续的编号行合并成步骤组，其余行作为普通段落
+    let buf = [];
+    const flushPara = ()=>{
+      if(!buf.length) return;
+      const p = el('p','msg-p');
+      buf.forEach((l,i)=>{ if(i) p.appendChild(el('br')); p.appendChild(document.createTextNode(l)); });
+      container.appendChild(p); buf = [];
+    };
+    let steps = null;
+    lines.forEach(l=>{
+      const m = l.match(/^\s*(\d+)[\.、\)]\s*(.*)$/);
+      if(m){
+        flushPara();
+        if(!steps){ steps = el('div','steps'); container.appendChild(steps); }
+        const step = el('div','step');
+        step.appendChild(el('span','step-num', m[1]));
+        step.appendChild(el('span','step-txt', m[2]));
+        steps.appendChild(step);
+      }else{
+        steps = null;
+        buf.push(l);
+      }
+    });
+    flushPara();
+  });
+}
+
+/* ---------- 渲染：聊天气泡 ---------- */
+function addBubble(role, opt){
+  const row = el('div','row '+(role==='user'?'user':'bot'));
+  if(role==='bot'){
+    row.appendChild(el('div','avatar','✦'));
+  }
+  const bubble = el('div','bubble');
+
+  if(role==='user'){
+    bubble.appendChild(el('div','who','我'));
+    bubble.appendChild(el('div','',opt.text));
+  } else {
+    if(opt.isMock) bubble.appendChild(el('div','demo-tag','示例内容 · 非实时查询'));
+    renderBody(bubble, opt.message);
+
+    // 朗读按钮：有文字且浏览器支持语音合成时显示
+    if(opt.message && ttsSupported()){
+      const sp = el('button','speak-btn','');
+      sp.innerHTML = SPEAK_LABEL;
+      sp.onclick = ()=>toggleSpeak(opt.message, sp);
+      bubble.appendChild(sp);
+    }
+
+    // 警告 / 风险
+    (opt.warnings||[]).forEach(w=>{
+      const risk = /高风险|就医|用药|诊断|专业/.test(w);
+      bubble.appendChild(el('div','note '+(risk?'risk':'warn'), (risk?'⚠ 安全提醒：':'提示：')+w));
+    });
+
+    // 来源：折叠查看，兼容 snake_case(source_name) 与演示 camelCase(sourceName)
+    if(opt.sources && opt.sources.length){
+      const n = opt.sources.length;
+      const wrap = el('div','src-wrap');
+      const toggle = el('button','src-toggle','查看来源（'+n+'）');
+      const box = el('div','src-box'); box.style.display='none';
+      toggle.onclick = ()=>{
+        const open = box.style.display!=='none';
+        box.style.display = open?'none':'flex';
+        toggle.textContent = (open?'查看来源':'收起来源')+'（'+n+'）';
+      };
+      opt.sources.forEach(s=>{
+        let node;
+        if(s.url && isHttpUrl(s.url)){
+          node = el('a','source');
+          node.href=s.url; node.target='_blank'; node.rel='noopener noreferrer';
+        }else{
+          node = el('div','source');
+        }
+        const sName = s.source_name || s.sourceName || '';
+        node.appendChild(el('div','s-t', s.title||'（无标题）'));
+        node.appendChild(el('div','s-n', sName||'来源未注明'));
+        node.appendChild(el('div','s-s', s.snippet||''));
+        box.appendChild(node);
+      });
+      wrap.appendChild(toggle); wrap.appendChild(box);
+      bubble.appendChild(wrap);
+    }
+
+    // 追问操作
+    if(opt.ask){
+      const acts = el('div','ask-actions');
+      const yes = el('button','btn primary','是的，继续');
+      const edit = el('button','btn ghost','改一下');
+      yes.onclick = ()=>doConfirm(true, null);
+      edit.onclick = ()=>startEdit();
+      acts.appendChild(yes); acts.appendChild(edit);
+      bubble.appendChild(acts);
+    }
+  }
+  row.appendChild(bubble);
+  msgs.appendChild(row);
+  scrollBottom();
+  return bubble;
+}
+
+function addSystemRestart(){
+  const b = el('button','restart','↻ 重新开始一段新对话');
+  b.onclick = resetChat;
+  msgs.appendChild(b);
+  scrollBottom();
+}
+
+function setBusy(v){
+  state.busy = v;
+  sendBtn.disabled = v;
+  input.disabled = v;
+  sendBtn.textContent = v ? '…' : '发送';
+}
+
+/* ---------- 各场景欢迎语 ---------- */
+function welcomeFor(scene){
+  switch(scene){
+    case 'read': return '您好！把想问的说出来或打出来，我的答案可以读给您听——每条答案下面都有「读给我听」按钮。';
+    case 'explain': return '您好！有哪里弄不明白，尽管问我。我会一步一步、用大白话讲清楚，不着急。';
+    case 'speak': return '您好！请对着麦克风说话，说完我来回答您。也可以点「改用打字」。';
+    default: return '您好！想查什么就告诉我，比如社区活动、养老金。我会用简单的话回答，并给您看可以核对的来源。';
+  }
+}
+const SCENE_TITLE = { query:'帮我查一查', read:'帮我读一读', explain:'帮我弄明白', speak:'帮我说清楚' };
+
+/* ---------- 会话重置 ---------- */
+function resetChat(){
+  state.sessionId = null;
+  state.confirmationId = null;
+  state.pendingQuery = '';
+  state.editMode = false;
+  stopSpeak();
+  updateEditHint();
+  msgs.innerHTML='';
+  addBubble('bot',{ message:welcomeFor(state.scene), isMock: state.mode==='demo' });
+}
+
+/* ---------- 视图切换 ---------- */
+function showHome(){
+  stopSpeak();
+  $('#home').style.display='flex';
+  $('#chat').style.display='none';
+  $('#mask').classList.remove('show');
+}
+function openScene(scene, autoListen){
+  state.scene = scene;
+  $('#chatTitle').textContent = SCENE_TITLE[scene] || 'AI 陪伴助手';
+  $('#home').style.display='none';
+  $('#chat').style.display='flex';
+  resetChat();
+  if(autoListen){ setTimeout(()=>startListening(), 350); }
+}
+
+/* ---------- 修改问题 ---------- */
+function startEdit(){
+  state.editMode = true;
+  input.value = state.pendingQuery || '';
+  showTypeInput();
+  updateEditHint();
+  input.focus();
+}
+function updateEditHint(){
+  let old = $('#editHintWrap'); if(old) old.remove();
+  if(state.editMode){
+    const w = el('div','edit-hint'); w.id='editHintWrap';
+    w.appendChild(document.createTextNode('正在修改您的问题（改好后点"提交修改"）'));
+    const c = el('button','cancel-edit','取消');
+    c.onclick=()=>{ state.editMode=false; input.value=''; updateEditHint(); };
+    w.appendChild(c);
+    $('#messages').after(w);
+    sendBtn.textContent='提交修改';
+  }else{
+    sendBtn.textContent='发送';
+  }
+}
+function showTypeInput(){
+  $('#inputRow').classList.remove('hidden');
+  $('#typeToggle').textContent = '改用说话';
+}
+
+/* ============================================================
+   演示模式：内置应答脚本（覆盖 P0 全部 UI 状态）
+   字段与真实后端保持一致风格，供富排版/来源/朗读演示
+   ============================================================ */
+function demoChat(text){
+  return new Promise(res=>{
+    setTimeout(()=>{
+      state.sessionId = state.sessionId || uid();
+      const t = text.trim();
+
+      // 高风险
+      if(/药|医院|看病|打针|诊断|病/.test(t)){
+        return res({status:'answered', message:'关于用药和治疗，我不能替医生做决定。请一定去医院咨询医生或药师，按专业人员的建议来。\n\n我可以帮您做的是：\n1. 教您怎么挂号\n2. 帮您看懂药品说明书上的大字提示', intent:{category:'high_risk'}, sources:[{title:'就医与用药安全提示',source_name:'示例来源',snippet:'用药请遵医嘱，问题请咨询医生或药师。',url:null,is_mock:true}], warnings:['这是高风险问题，回答仅作提示，不构成医疗建议。'], is_mock:true});
+      }
+      // 错误/超时
+      if(/超时|失败|出错|错误/.test(t)){
+        return res({__error:{code:'KNOWLEDGE_TIMEOUT',message:'资料查询超时，请稍后再试一次。',retryable:true}});
+      }
+      // 无结果
+      if(/没有|找不到|不知道的|查不到/.test(t)){
+        return res({status:'answered', message:'这次没有找到可以核对的资料，所以我不会随便编一个答案给您。', intent:{category:'information'}, sources:[], warnings:['没有找到相关资料；这是演示，不代表实时检索结果。'], is_mock:true});
+      }
+      // 无上下文的指代
+      if(/那个|昨天|它|之前|刚才/.test(t) && !state.pendingQuery){
+        state.confirmationId = uid();
+        return res({status:'needs_clarification', message:'您说的“'+t+'”我不太确定指哪件事。能再具体一点吗？比如“社区活动通知”或“怎么调大字体”。', intent:{category:'unclear'}, confirmation_id:state.confirmationId, can_confirm:false, sources:[], warnings:['示例内容'], is_mock:true});
+      }
+      // 明确场景 → 直接回答带来源
+      if(/字体|字大|看清/.test(t)){
+        return res({status:'answered', message:'调大手机字体，一般这样做：\n1. 打开"设置"\n2. 找到"显示"或"显示与亮度"\n3. 点"字体大小"，调到您看着舒服的位置\n\n不同手机名字可能不一样，找不到的话可以告诉我您用的是什么手机。', intent:{category:'knowledge'}, sources:[{title:'手机字体设置方法',source_name:'示例来源',snippet:'设置 → 显示 → 字体大小，按需要调大。',url:null,is_mock:true}], warnings:['来源为示例，非实时查询结果。'], is_mock:true});
+      }
+      if(/社区|活动|通知/.test(t)){
+        return res({status:'answered', message:'关于社区活动通知，这次用的是示例：本周三下午在社区活动室有健康讲座。\n\n实际时间安排请以社区公告为准。', intent:{category:'information'}, sources:[{title:'社区活动通知',source_name:'示例来源',snippet:'周三下午健康讲座，具体以社区公告为准。',url:null,is_mock:true}], warnings:['来源为示例，非实时查询结果。'], is_mock:true});
+      }
+      // 默认：先追问确认，演示"是的/改一下"
+      state.pendingQuery = t;
+      state.confirmationId = uid();
+      return res({status:'needs_clarification', message:'您是想了解“'+t+'”这件事吗？如果是，请点"是的，继续"；如果想改，请点"改一下"。', intent:{category:'unclear',needs_confirmation:true}, confirmation_id:state.confirmationId, can_confirm:true, sources:[], warnings:['示例内容'], is_mock:true});
+    },700);
+  });
+}
+
+function demoConfirm(confirmed, corrected){
+  return new Promise(res=>{
+    setTimeout(()=>{
+      const q = confirmed ? state.pendingQuery : (corrected || state.pendingQuery);
+      if(!confirmed && !corrected){
+        state.confirmationId = uid();
+        return res({status:'needs_clarification', message:'好的，那请您把想问的事情再说清楚一点。', intent:{category:'unclear'}, confirmation_id:state.confirmationId, can_confirm:false, sources:[], warnings:['示例内容'], is_mock:true});
+      }
+      return res({status:'answered', message:'好的，我已经按“'+q+'”帮您整理好了。\n\n这是一个演示回答。真实使用时，这里会显示用通俗语言写好的答案，并附上可以点开核对的来源。', intent:{category:'knowledge'}, sources:[{title:'相关说明',source_name:'示例来源',snippet:'此处展示可核对的来源摘要。',url:null,is_mock:true}], warnings:['来源为示例，非实时查询结果。'], is_mock:true});
+    },700);
+  });
+}
+
+/* ============================================================
+   真实模式：对接后端（接口与数据结构不变）
+   ============================================================ */
+async function livePost(path, body){
+  const ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=>ctrl.abort(), 12000) : null;
+  try{
+    const r = await fetch(state.apiBase.replace(/\/$/,'')+path,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined
+    });
+    let data; try{ data = await r.json(); }catch(e){ data=null; }
+    if(!r.ok){
+      const e = data && data.error ? data.error : {};
+      return {__error:{code:e.code||'HTTP_ERROR', message:e.message||('服务暂时不可用（'+r.status+'）'), retryable:!!e.retryable}};
+    }
+    return data;
+  }catch(err){
+    const aborted = err && err.name==='AbortError';
+    return {__error:{
+      code:'NETWORK_ERROR',
+      message: aborted ? '连接服务超时，请检查服务是否已启动。'
+        : '连不上服务。请确认：① 电脑上的服务已启动；② 手机和电脑在同一个 WiFi；③ 服务地址填的是电脑的局域网 IP（不能用 127.0.0.1）。',
+      retryable:true
+    }};
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
+}
+function liveChat(text){
+  const body = {text};
+  if(state.sessionId) body.session_id = state.sessionId;
+  return livePost('/api/v1/chat', body);
+}
+function liveConfirm(confirmed, corrected){
+  const body = {session_id:state.sessionId, confirmation_id:state.confirmationId, confirmed};
+  if(!confirmed && corrected) body.corrected_text = corrected;
+  return livePost('/api/v1/confirm', body);
+}
+
+/* ---------- 统一响应处理（错误契约不变） ---------- */
+function handleResponse(data){
+  if(data.__error){
+    const e = data.__error;
+    let msg = e.message;
+    let showRestart = false;
+    switch(e.code){
+      case 'SESSION_NOT_FOUND':
+        state.sessionId = null; state.confirmationId = null;
+        msg = '这段对话已经找不到了，可能隔得太久。请点下面重新开始。';
+        showRestart = true;
+        break;
+      case 'STALE_CONFIRMATION':
+      case 'NO_PENDING_CONFIRMATION':
+        msg = '这个确认已经过期了。请重新看一下最新的问题，再点"是的"或"改一下"。';
+        state.confirmationId = null;
+        break;
+      case 'SESSION_BUSY':
+        msg = '上一条还在处理中，请稍等一下再发送。';
+        break;
+      case 'SESSION_CAPACITY':
+        msg = '现在人有点多，请稍后再试一次。';
+        break;
+      case 'LLM_TIMEOUT':
+      case 'KNOWLEDGE_TIMEOUT':
+        msg = '查询超时了，请稍后再试一次。您刚才的输入还在。';
+        break;
+      case 'LLM_UNAVAILABLE':
+      case 'KNOWLEDGE_UNAVAILABLE':
+        msg = '服务暂时不可用，请稍后再试。如果一直不行，请改用文字并联系工作人员。';
+        break;
+      case 'VALIDATION_ERROR':
+        msg = '输入格式不太对，请检查文字是否太长或为空，再试一次。';
+        break;
+      case 'NETWORK_ERROR':
+        break;
+    }
+    addBubble('bot',{message:'抱歉，'+msg, isMock:state.mode==='demo', warnings:[]});
+    if(showRestart) addSystemRestart();
+    return false;
+  }
+  state.sessionId = data.session_id || state.sessionId;
+  if(data.status==='needs_clarification'){
+    state.confirmationId = data.confirmation_id || state.confirmationId;
+    if(data.intent && data.intent.query){ state.pendingQuery = data.intent.query; }
+    if(data.can_confirm){
+      addBubble('bot',{ message:data.message, isMock:data.is_mock, warnings:data.warnings, ask:true });
+    }else{
+      addBubble('bot',{ message:data.message, isMock:data.is_mock, warnings:data.warnings });
+    }
+  }else{
+    state.confirmationId = null;
+    addBubble('bot',{ message:data.message, isMock:data.is_mock, warnings:data.warnings, sources:data.sources });
+    addSystemRestart();
+    if(state.autoSpeak && data.message && ttsSupported()){
+      const btns = msgs.querySelectorAll('.speak-btn');
+      if(btns.length) speakText(data.message, btns[btns.length-1]);
+    }
+  }
+  return true;
+}
+
+/* ============================================================
+   语音：识别（Web Speech API）+ 朗读（SpeechSynthesis）
+   纯浏览器能力，不依赖后端；不支持时优雅降级
+   ============================================================ */
+function speechSupported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function ttsSupported(){ return 'speechSynthesis' in window; }
+
+const MIC_SVG = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px;margin-right:4px;"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg>';
+const STOP_SVG = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" style="vertical-align:-5px;margin-right:4px;"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
+function resetMicLabel(){
+  const mic = $('#micBtn');
+  mic.classList.remove('recording');
+  mic.innerHTML = MIC_SVG + '点这里说话';
+}
+function setStatus(on, text){
+  const box = $('#speechStatus');
+  box.classList.toggle('show', on);
+  if(text) $('#speechStatusText').textContent = text;
+}
+
+function initSpeech(){
+  const mic = $('#micBtn');
+  const tip = $('#speechSupport');
+  const canListen = speechSupported();
+  const canSpeak = ttsSupported();
+  if(tip){
+    const parts = [];
+    parts.push(canListen ? '✓ 语音输入可用（点橙色按钮说话）' : '✗ 当前浏览器不支持语音输入，请用打字');
+    parts.push(canSpeak ? '✓ 语音朗读可用' : '✗ 当前浏览器不支持朗读');
+    tip.textContent = parts.join('　');
+  }
+  if(!canListen){
+    mic.classList.add('mic-unsupported');
+    mic.onclick = ()=>{ showTypeInput(); alert('当前浏览器不支持语音输入，已为您打开打字输入。建议用 Chrome 或 Edge。'); };
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SR();
+  rec.lang='zh-CN'; rec.continuous=false; rec.interimResults=false; rec.maxAlternatives=1;
+  state.recognition = rec;
+  rec.onresult = (e)=>{
+    const transcript = (e.results[0][0] && e.results[0][0].transcript || '').trim();
+    if(transcript){
+      input.value = transcript;      // 先填入输入框，让用户核对/修改
+      showTypeInput();
+      input.focus();
+      setStatus(true, '识别好了：'+transcript+'（核对后点发送）');
+      setTimeout(()=>setStatus(false), 3200);
+    }
+  };
+  rec.onerror = (e)=>{
+    state.recognizing=false; resetMicLabel();
+    const msg = e.error==='not-allowed' ? '没拿到麦克风权限，请在浏览器里允许使用麦克风'
+              : e.error==='no-speech' ? '没听到声音，请再试一次'
+              : '语音识别出错了，请改用打字输入';
+    setStatus(true, msg); setTimeout(()=>setStatus(false), 3500);
+  };
+  rec.onend = ()=>{
+    if(state.recognizing){ state.recognizing=false; resetMicLabel(); setStatus(false); }
+  };
+  mic.onclick = ()=>{
+    if(state.busy) return;
+    if(state.recognizing){ try{ rec.stop(); }catch(e){} return; }
+    startListening();
+  };
+}
+function startListening(){
+  const rec = state.recognition;
+  if(!rec || state.busy) return;
+  try{
+    rec.start();
+    state.recognizing = true;
+    $('#micBtn').classList.add('recording');
+    $('#micBtn').innerHTML = STOP_SVG + '点这里停止';
+    setStatus(true, '正在听您说话…说完点一下按钮');
+  }catch(e){
+    setStatus(true, '语音启动失败，请改用打字输入'); setTimeout(()=>setStatus(false), 3000);
+  }
+}
+
+/* ---------- 朗读 ---------- */
+function stopSpeak(){
+  if(ttsSupported()) window.speechSynthesis.cancel();
+  if(state.speakBtn){ state.speakBtn.classList.remove('playing'); state.speakBtn.innerHTML=SPEAK_LABEL; state.speakBtn=null; }
+}
+function speakText(text, btn){
+  if(!ttsSupported()) return;
+  const start = ()=>{
+    stopSpeak();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang='zh-CN'; u.rate=state.speechRate; u.pitch=1;
+    const voices = window.speechSynthesis.getVoices()||[];
+    const zh = voices.find(v=>/zh|cmn|Chinese/i.test(v.lang));
+    if(zh) u.voice = zh;
+    u.onend = u.onerror = ()=>{ if(btn){btn.classList.remove('playing');btn.innerHTML=SPEAK_LABEL;} if(state.speakBtn===btn) state.speakBtn=null; };
+    if(btn){ btn.classList.add('playing'); btn.innerHTML=STOP_SPEAK_LABEL; state.speakBtn=btn; }
+    window.speechSynthesis.speak(u);
+  };
+  if(window.speechSynthesis.getVoices().length){ start(); }
+  else { window.speechSynthesis.onvoiceschanged = start; setTimeout(start, 300); }
+}
+function toggleSpeak(text, btn){
+  if(state.speakBtn===btn){ stopSpeak(); return; }
+  speakText(text, btn);
+}
+
+/* ---------- 发送 ---------- */
+async function send(){
+  if(state.busy) return;
+  const text = input.value.trim();
+  if(!text){ input.focus(); return; }
+  input.value='';
+  addBubble('user',{text});
+
+  if(state.editMode){
+    state.editMode=false; updateEditHint();
+    setBusy(true);
+    const data = state.mode==='demo' ? await demoConfirm(false, text) : await liveConfirm(false, text);
+    setBusy(false); handleResponse(data); return;
+  }
+
+  setBusy(true);
+  const data = state.mode==='demo' ? await demoChat(text) : await liveChat(text);
+  setBusy(false);
+  const ok = handleResponse(data);
+  if(!ok && !state.editMode){ input.value = text; showTypeInput(); }
+}
+
+async function doConfirm(confirmed){
+  if(state.busy) return;
+  setBusy(true);
+  const data = state.mode==='demo' ? await demoConfirm(confirmed, null) : await liveConfirm(confirmed, null);
+  setBusy(false);
+  handleResponse(data);
+}
+
+/* ---------- 事件绑定 ---------- */
+sendBtn.onclick = send;
+input.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+});
+
+// 首页四功能卡片
+$$('.feature').forEach(card=>{
+  card.onclick = ()=>{
+    const scene = card.getAttribute('data-scene');
+    openScene(scene, scene==='speak');   // "帮我说清楚"进入后自动开语音
+  };
+});
+$('#homeMic').onclick = ()=>openScene('speak', true);
+$('#backBtn').onclick = showHome;
+$('#typeToggle').onclick = ()=>{
+  const row = $('#inputRow');
+  if(row.classList.contains('hidden')){ showTypeInput(); }
+  else { row.classList.add('hidden'); $('#typeToggle').textContent='改用打字输入'; }
+};
+
+// 字号
+function applyScale(){
+  document.documentElement.style.setProperty('--scale', state.scale);
+  $('#fontVal').textContent = Math.round(state.scale*100)+'%';
+  $$('.btn-font').forEach(b=>b.textContent = 'A'+(state.scale>=1.4?'−':'+'));
+}
+$$('.btn-font').forEach(b=>b.onclick = ()=>{
+  state.scale = state.scale>=1.4 ? 1 : Math.min(1.4, +(state.scale+0.2).toFixed(1));
+  applyScale();
+});
+$('#fontPlus').onclick = ()=>{ state.scale=Math.min(1.6,+(state.scale+0.1).toFixed(1)); applyScale(); };
+$('#fontMinus').onclick = ()=>{ state.scale=Math.max(0.9,+(state.scale-0.1).toFixed(1)); applyScale(); };
+
+// 高对比度
+function setHC(on){
+  document.body.classList.toggle('hc', on);
+  $('#hcOn').classList.toggle('on',on);
+  $('#hcOff').classList.toggle('on',!on);
+}
+$('#hcOn').onclick=()=>setHC(true);
+$('#hcOff').onclick=()=>setHC(false);
+
+// 模式（练习/正式）
+function setMode(m){
+  state.mode=m;
+  $('#modeDemo').classList.toggle('on',m==='demo');
+  $('#modeLive').classList.toggle('on',m==='live');
+  $('#modePillText').textContent = m==='demo'?'练习模式':'正式模式';
+  $('#apiWrap').style.display = m==='live'?'block':'none';
+  $('#modeTip').textContent = m==='demo'?'练习模式：内置示例，不用联网':'正式模式：连接服务（需局域网）';
+  resetChat();
+}
+$('#modeDemo').onclick=()=>setMode('demo');
+$('#modeLive').onclick=()=>setMode('live');
+$('#apiBase').addEventListener('change',e=>{ state.apiBase=e.target.value.trim()||'http://127.0.0.1:8000'; });
+
+// 语速
+function setSpeed(rate, which){
+  state.speechRate = rate;
+  ['speedSlow','speedNormal','speedFast'].forEach(id=>$('#'+id).classList.remove('on'));
+  $('#'+which).classList.add('on');
+}
+$('#speedSlow').onclick=()=>setSpeed(0.7,'speedSlow');
+$('#speedNormal').onclick=()=>setSpeed(1,'speedNormal');
+$('#speedFast').onclick=()=>setSpeed(1.4,'speedFast');
+
+// 自动朗读
+function setAuto(on){
+  state.autoSpeak = on;
+  $('#autoOn').classList.toggle('on',on);
+  $('#autoOff').classList.toggle('on',!on);
+  if(!on) stopSpeak();
+}
+$('#autoOn').onclick=()=>setAuto(true);
+$('#autoOff').onclick=()=>setAuto(false);
+
+// 设置面板
+$$('.btn-settings').forEach(b=>b.onclick = ()=>$('#mask').classList.add('show'));
+$('#closeSheet').onclick = ()=>$('#mask').classList.remove('show');
+$('#mask').addEventListener('click',e=>{ if(e.target===$('#mask')) $('#mask').classList.remove('show'); });
+
+/* 移动端 / 微信内置浏览器 触摸兼容补丁：在 touchend 主动转发 onclick */
+document.addEventListener('touchend', function(e){
+  var t = e.target;
+  while(t && t !== document && t !== document.body){
+    if(typeof t.onclick === 'function'){
+      e.preventDefault();
+      t.onclick.call(t, e);
+      return;
+    }
+    t = t.parentNode;
+  }
+}, {passive:false});
+
+// 启动
+applyScale();
+initSpeech();
+resetChat();
+</script>
+</body>
+</html>
