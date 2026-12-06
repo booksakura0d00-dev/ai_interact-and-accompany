@@ -5,130 +5,255 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 陪伴助手 · 适老化信息无障碍</title>
 <style>
-/* ============ 主题变量：方便高对比度切换 ============ */
+/* ============================================================
+   主题变量（高对比度切换只改变量）
+   ============================================================ */
 :root{
-  --scale: 1;                       /* 字号缩放，由 A+/A- 控制 */
-  --bg: #eef1f5;
+  --scale: 1;
+  --bg: #eaf0f9;
   --panel: #ffffff;
-  --ink: #16202b;                   /* 主文字 */
-  --ink-soft: #48586a;              /* 次要文字 */
-  --line: #cdd6e0;
-  --brand: #1a56a0;                 /* 主色 深蓝 */
-  --brand-deep: #123f78;
-  --brand-ink: #ffffff;             /* 主色上的文字 */
-  --user-bubble: #1a56a0;
+  --home-1: #f6faff;
+  --home-2: #e7f0fb;
+  --ink: #16243a;
+  --ink-soft: #5b6b82;
+  --line: #d3deee;
+  --brand: #2b5bb8;
+  --brand-deep: #1d4496;
+  --brand-soft: #e8effc;
+  --brand-ink: #ffffff;
+  --accent: #ef8f35;
+  --accent-deep: #d9751d;
+  --accent-soft: #fff1e2;
+  --user-bubble: #2b5bb8;
   --user-ink: #ffffff;
-  --warn-bg: #fff3e6;
-  --warn-ink: #8a3b0f;
-  --warn-line: #e0a066;
-  --risk-bg: #fdeaea;
-  --risk-ink: #8c1d1d;
+  --warn-bg: #fff5e8;
+  --warn-ink: #8a5210;
+  --warn-line: #e8b573;
+  --risk-bg: #fdecec;
+  --risk-ink: #9c2222;
   --ok: #17663a;
-  --shadow: 0 6px 22px rgba(20,40,70,.10);
-  --radius: 18px;
+  --shadow: 0 10px 30px rgba(28,58,110,.10);
+  --shadow-sm: 0 4px 14px rgba(28,58,110,.08);
+  --radius: 22px;
+  /* 四张功能卡配色 */
+  --c1:#2f6fd0; --c2:#e0812f; --c3:#219772; --c4:#7a5cc0;
 }
-/* 高对比度主题 */
+
+/* 高对比度：黑底 + 白字 + 黄色强调，所有按钮黄底黑字，保证可读 */
 body.hc{
-  --bg: #000000;
-  --panel: #0a0a0a;
-  --ink: #ffffff;
-  --ink-soft: #e8e8e8;
-  --line: #ffffff;
-  --brand: #ffe600;
-  --brand-deep: #ffe600;
-  --brand-ink: #000000;
-  --user-bubble: #ffe600;
-  --user-ink: #000000;
-  --warn-bg: #2a2200;
-  --warn-ink: #ffe600;
-  --warn-line: #ffe600;
-  --risk-bg: #3a0000;
-  --risk-ink: #ff9a9a;
-  --ok: #7dffa8;
-  --shadow: 0 0 0 2px #ffffff;
+  --bg:#000000;
+  --panel:#050505;
+  --home-1:#000000; --home-2:#000000;
+  --ink:#ffffff;
+  --ink-soft:#f2f2f2;
+  --line:#ffffff;
+  --brand:#ffe600;
+  --brand-deep:#ffe600;
+  --brand-soft:#000000;
+  --brand-ink:#000000;
+  --accent:#ffe600;
+  --accent-deep:#ffe600;
+  --accent-soft:#000000;
+  --user-bubble:#ffe600;
+  --user-ink:#000000;
+  --warn-bg:#000000;
+  --warn-ink:#ffe600;
+  --warn-line:#ffe600;
+  --risk-bg:#3a0000;
+  --risk-ink:#ff9a9a;
+  --ok:#7dffa8;
+  --shadow:0 0 0 2px #ffffff;
+  --shadow-sm:0 0 0 2px #ffffff;
+  --c1:#ffe600; --c2:#ffe600; --c3:#ffe600; --c4:#ffe600;
 }
 
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;}
 body{
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Heiti SC", sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-  font-size: calc(18px * var(--scale));
-  line-height: 1.6;
-  -webkit-text-size-adjust: 100%;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif;
+  background:var(--bg); color:var(--ink);
+  font-size:calc(18px * var(--scale)); line-height:1.6;
+  -webkit-text-size-adjust:100%;
 }
+button,textarea,input{font-family:inherit;}
+button{cursor:pointer;}
 
-/* ============ 手机外框：电脑上居中成一部手机，手机上铺满 ============ */
+/* ============ 外层容器 ============ */
 .app{
-  width: 100%;
-  max-width: 480px;
-  min-height: 100vh;
-  margin: 0 auto;
-  background: var(--panel);
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  box-shadow: var(--shadow);
+  width:100%; max-width:480px; min-height:100vh; margin:0 auto;
+  background:var(--panel); display:flex; flex-direction:column;
+  position:relative; box-shadow:var(--shadow); overflow:clip;
 }
-@media (min-width: 520px){
-  body{ padding: 18px 0; }
-  .app{ min-height: calc(100vh - 36px); border-radius: 28px; overflow: clip; }
+@media (min-width:520px) and (max-width:819px){
+  body{padding:18px 0;}
+  .app{max-width:660px; min-height:calc(100vh - 36px); border-radius:28px;}
+}
+@media (min-width:820px){
+  body{padding:26px 0;}
+  .app{max-width:1080px; min-height:calc(100vh - 52px); border-radius:26px;}
+  h1{font-size:calc(30px * var(--scale));}
 }
 
-/* ============ 顶部标题栏 ============ */
+/* ============================================================
+   首页
+   ============================================================ */
+#home{min-height:100vh; display:flex; flex-direction:column; background:linear-gradient(160deg,var(--home-1),var(--home-2));}
+@media (min-width:820px){ #home{min-height:calc(100vh - 52px);} }
+
+.home-top{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:calc(16px * var(--scale)) calc(18px * var(--scale));
+}
+.brand{display:flex; align-items:center; gap:12px;}
+.brand-logo{
+  width:calc(50px * var(--scale)); height:calc(50px * var(--scale)); border-radius:16px;
+  background:var(--brand); color:var(--brand-ink);
+  display:flex; align-items:center; justify-content:center;
+  font-size:calc(26px * var(--scale)); font-weight:900; box-shadow:var(--shadow-sm);
+}
+.brand-name{font-size:calc(19px * var(--scale)); font-weight:900; letter-spacing:.5px;}
+.brand-sub{font-size:calc(12px * var(--scale)); color:var(--ink-soft);}
+.mode-pill{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:calc(12px * var(--scale)); font-weight:800;
+  padding:6px 12px; border-radius:999px;
+  background:var(--brand-soft); color:var(--brand); border:1.5px solid var(--brand);
+}
+.mode-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--brand);}
+body.hc .mode-pill{background:#000;color:#ffe600;border-color:#ffe600;}
+body.hc .mode-pill .dot{background:#ffe600;}
+
+.home-hero{padding:calc(10px * var(--scale)) calc(20px * var(--scale)) calc(6px);}
+.home-hero h1{margin:0 0 8px; font-size:calc(28px * var(--scale)); line-height:1.3; font-weight:900;}
+.home-hero p{margin:0; color:var(--ink-soft); font-size:calc(16px * var(--scale));}
+
+.features{
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:calc(12px * var(--scale)); padding:0 calc(18px * var(--scale));
+}
+@media (min-width:820px){ .features{grid-template-columns:repeat(4,minmax(0,1fr));} }
+.feature{
+  background:var(--panel); border:2px solid var(--line); border-radius:var(--radius);
+  padding:calc(18px * var(--scale)) calc(14px * var(--scale));
+  text-align:left; box-shadow:var(--shadow-sm);
+  display:flex; flex-direction:column; gap:8px;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.feature:active{transform:scale(.97);}
+@media (hover:hover){ .feature:hover{transform:translateY(-3px); box-shadow:var(--shadow);} }
+.feature-icon{
+  width:calc(52px * var(--scale)); height:calc(52px * var(--scale)); border-radius:16px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:calc(27px * var(--scale)); color:#fff; font-weight:900;
+}
+body.hc .feature-icon{background:#000 !important; border:2px solid #ffe600; color:#ffe600;}
+.feature.f1 .feature-icon{background:var(--c1);}
+.feature.f2 .feature-icon{background:var(--c2);}
+.feature.f3 .feature-icon{background:var(--c3);}
+.feature.f4 .feature-icon{background:var(--c4);}
+.feature-title{font-size:calc(18px * var(--scale)); font-weight:900;}
+.feature-desc{font-size:calc(13px * var(--scale)); color:var(--ink-soft); line-height:1.45;}
+
+/* 首页底部：核心语音按钮 */
+.home-foot{
+  margin-top:auto; padding:calc(18px * var(--scale)) calc(18px * var(--scale)) calc(24px * var(--scale));
+}
+.big-mic{
+  width:100%; min-height:calc(76px * var(--scale)); border:none; border-radius:22px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-deep)); color:#fff;
+  font-size:calc(22px * var(--scale)); font-weight:900;
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  box-shadow:0 8px 22px rgba(224,129,47,.35);
+}
+body.hc .big-mic{background:#ffe600; color:#000; border:3px solid #fff;}
+.big-mic .ring{
+  width:calc(34px * var(--scale)); height:calc(34px * var(--scale)); border-radius:50%;
+  background:rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center;
+  font-size:calc(20px * var(--scale));
+}
+body.hc .big-mic .ring{background:#000; color:#ffe600;}
+/* ============================================================
+   聊天页
+   ============================================================ */
+#chat{min-height:100vh; display:flex; flex-direction:column;}
+@media (min-width:520px) and (max-width:819px){ #home, #chat{min-height:calc(100vh - 36px);} }
+@media (min-width:820px){ #chat{min-height:calc(100vh - 52px);} }
+
 header{
-  position: sticky; top: 0; z-index: 20;
-  background: var(--brand);
-  color: var(--brand-ink);
-  padding: calc(14px * var(--scale)) calc(16px * var(--scale));
-  display: flex; align-items: center; gap: 12px;
+  position:sticky; top:0; z-index:20;
+  background:var(--brand); color:var(--brand-ink);
+  padding:calc(12px * var(--scale)) calc(14px * var(--scale));
+  display:flex; align-items:center; gap:10px;
 }
-.title-wrap{ flex:1; min-width:0; }
-h1{ font-size: calc(21px * var(--scale)); margin:0; font-weight:800; letter-spacing:.5px; }
-.subtitle{ font-size: calc(13px * var(--scale)); opacity:.92; margin-top:2px; }
+body.hc header{background:#000; border-bottom:3px solid #ffe600;}
+.title-wrap{flex:1; min-width:0;}
+h1{font-size:calc(20px * var(--scale)); margin:0; font-weight:900;}
+.subtitle{font-size:calc(12px * var(--scale)); opacity:.92; margin-top:2px;}
 .hdr-btn{
-  background: rgba(255,255,255,.18); color: var(--brand-ink);
-  border: 2px solid rgba(255,255,255,.55);
-  border-radius: 14px; min-width: 52px; min-height: 52px;
-  font-size: calc(16px * var(--scale)); font-weight:700; cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.16); color:var(--brand-ink);
+  border:2px solid rgba(255,255,255,.6);
+  border-radius:14px; min-width:calc(52px * var(--scale)); min-height:calc(52px * var(--scale));
+  font-size:calc(15px * var(--scale)); font-weight:800;
+  display:flex; align-items:center; justify-content:center;
 }
-body.hc .hdr-btn{ border-color:#000; background:#000; color:#ffe600; }
-.hdr-btn:active{ transform: scale(.95); }
+/* 首页浅色背景上的设置按钮 */
+.hdr-btn-light{background:var(--panel); color:var(--brand); border-color:var(--brand); min-width:calc(46px * var(--scale)); min-height:calc(46px * var(--scale));}
+/* 高对比度修复：所有顶部按钮改为黄底黑字，彻底避免黑底黑字 */
+body.hc .hdr-btn, body.hc .hdr-btn-light{background:#ffe600 !important; color:#000 !important; border-color:#ffe600 !important;}
+.hdr-btn:active{transform:scale(.95);}
 
+#messages{
+  flex:1; padding:calc(18px * var(--scale)) calc(14px * var(--scale)) calc(12px);
+  overflow-y:auto; display:flex; flex-direction:column;
+  gap:calc(16px * var(--scale)); -webkit-overflow-scrolling:touch;
+}
+@media (min-width:820px){ #messages{width:100%; max-width:900px; margin:0 auto;} }
+.row{display:flex; gap:10px; align-items:flex-start;}
+.row.user{justify-content:flex-end;}
+.row.bot{justify-content:flex-start;}
+.avatar{
+  flex:0 0 auto; width:calc(40px * var(--scale)); height:calc(40px * var(--scale));
+  border-radius:14px; background:var(--brand); color:var(--brand-ink);
+  display:flex; align-items:center; justify-content:center;
+  font-size:calc(21px * var(--scale)); font-weight:900;
+}
+body.hc .avatar{background:#ffe600; color:#000;}
+.bubble{
+  white-space:pre-wrap;
+  max-width:84%; padding:calc(14px * var(--scale)) calc(16px * var(--scale));
+  border-radius:var(--radius); font-size:calc(18px * var(--scale)); word-break:break-word;
+}
+@media (min-width:820px){ .bubble{max-width:78%;} }
+.row.bot .bubble{background:var(--panel); color:var(--ink); border:2px solid var(--line); border-top-left-radius:6px;}
+.row.user .bubble{background:var(--user-bubble); color:var(--user-ink); border-top-right-radius:6px;}
+.bubble .who{font-size:calc(12px * var(--scale)); opacity:.75; margin-bottom:4px; font-weight:800;}
+
+.voice-primary{
+  width:100%; min-height:calc(64px * var(--scale)); border:none; border-radius:18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-deep)); color:#fff;
+  font-size:calc(19px * var(--scale)); font-weight:900;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  box-shadow:0 6px 16px rgba(224,129,47,.28);
+}
+body.hc .voice-primary{background:#ffe600; color:#000; border:2px solid #fff;}
+.voice-primary.recording{background:var(--risk-bg); color:var(--risk-ink); border:2px solid var(--risk-ink); animation:micPulse 1s infinite;}
+body.hc .voice-primary.recording{background:#3a0000; color:#ff9a9a; border-color:#ff9a9a;}
+@keyframes micPulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+
+.speak-btn{
+  margin-top:6px; display:inline-flex; align-items:center; gap:8px;
+  background:var(--accent); color:#fff;
+  border:none; border-radius:14px; min-height:calc(48px * var(--scale));
+  padding:0 calc(18px * var(--scale));
+  font-size:calc(16px * var(--scale)); font-weight:900;
+}
+body.hc .speak-btn{background:#ffe600; color:#000; border:2px solid #fff;}
 /* 模式标签 */
 .mode-tag{
   display:inline-block; font-size: calc(12px * var(--scale)); font-weight:700;
   padding: 2px 10px; border-radius: 999px; margin-top:6px;
   background: rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.5);
 }
-
-/* ============ 消息区 ============ */
-#messages{
-  flex: 1;
-  padding: calc(16px * var(--scale)) calc(14px * var(--scale)) calc(10px * var(--scale));
-  overflow-y: auto;
-  display: flex; flex-direction: column; gap: calc(14px * var(--scale));
-  -webkit-overflow-scrolling: touch;
-}
-.row{ display:flex; gap:10px; align-items:flex-start; }
-.row.user{ justify-content:flex-end; }
-.row.bot{ justify-content:flex-start; }
-.avatar{
-  flex:0 0 auto; width: calc(40px * var(--scale)); height: calc(40px * var(--scale));
-  border-radius: 50%; background: var(--brand); color: var(--brand-ink);
-  display:flex;align-items:center;justify-content:center;
-  font-size: calc(20px * var(--scale)); font-weight:800;
-}
-.bubble{
-  max-width: 82%; padding: calc(12px * var(--scale)) calc(14px * var(--scale));
-  border-radius: var(--radius); font-size: calc(18px * var(--scale));
-  word-break: break-word; white-space: pre-wrap;
-}
-.row.bot .bubble{ background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-top-left-radius: 6px; }
-.row.user .bubble{ background: var(--user-bubble); color: var(--user-ink); border-top-right-radius: 6px; }
-.bubble .who{ font-size: calc(12px * var(--scale)); opacity:.75; margin-bottom:4px; font-weight:700; }
 
 /* Mock 标签 */
 .mock-tag{
@@ -215,12 +340,13 @@ textarea:focus{ outline:none; border-color:var(--brand); }
 
 /* ============ 设置面板 ============ */
 .mask{
-  position:absolute; inset:0; background:rgba(0,0,0,.45); z-index:40;
+  position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:40;
   display:none; align-items:flex-end;
 }
 .mask.show{ display:flex; }
 .sheet{
-  width:100%; background:var(--panel); color:var(--ink);
+  width:min(100%, 520px); max-height:90dvh; overflow:auto; margin:0 auto;
+  background:var(--panel); color:var(--ink);
   border-radius:24px 24px 0 0; padding: calc(18px * var(--scale));
   border-top:3px solid var(--brand);
 }
@@ -255,22 +381,87 @@ body.hc .seg button.on{ background:#ffe600; color:#000; }
 a.source .s-t{ text-decoration:underline; }
 :focus-visible{ outline:3px solid var(--brand); outline-offset:2px; }
 header :focus-visible{ outline-color:var(--brand-ink); }
+
+.home-top, .home-controls, .set-row{flex-wrap:wrap;}
+.home-controls{display:flex;align-items:center;gap:8px;}
+.integration-panel{width:100%;max-width:900px;margin:0 auto;}
+.integration-panel[open]{padding-bottom:14px;}
+#voiceActions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+#recordBtn{flex:1;width:auto;min-width:160px;}
+#browserRecordBtn{flex:0 1 auto;}
+.big-mic, .voice-primary, .speak-btn{color:#3a210d;}
+body.hc .speak-btn{color:#000;}
+.voice-action button + button{margin-left:8px;}
+#chatTitle:focus{outline:none;}
+#serviceStatus:empty, #voiceStatus:empty, #chatRequestStatus:empty{display:none;}
+@media (prefers-reduced-motion:reduce){
+  .feature, .voice-primary{transition:none;animation:none;}
+}
 </style>
 </head>
 <body>
 <div class="app">
+  <section id="home">
+    <div class="home-top">
+      <div class="brand">
+        <div class="brand-logo">✦</div>
+        <div>
+          <div class="brand-name">AI 陪伴助手</div>
+          <div class="brand-sub">大字 · 清晰 · 陪您一步步</div>
+        </div>
+      </div>
+      <div class="home-controls">
+        <span class="mode-pill" id="modePill"><span class="dot"></span><span id="modePillText" role="status">正在连接</span></span>
+        <button class="hdr-btn hdr-btn-light btn-settings" aria-label="设置">设置</button>
+      </div>
+    </div>
 
+    <div class="home-hero">
+      <h1 tabindex="-1">您好，我能帮您什么？</h1>
+      <p>选一项开始，也可以直接说出您想问的问题。</p>
+    </div>
+
+    <div class="features">
+      <button class="feature f1" data-scene="query">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div>
+        <div class="feature-title">帮我查一查</div>
+        <div class="feature-desc">查社区活动、政策、生活信息</div>
+      </button>
+      <button class="feature f2" data-scene="read">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h4.5a2.5 2.5 0 0 0 2.5-2.5z"/></svg></div>
+        <div class="feature-title">帮我读一读</div>
+        <div class="feature-desc">读通知、看摘要、接着问</div>
+      </button>
+      <button class="feature f3" data-scene="explain">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+        <div class="feature-title">帮我弄明白</div>
+        <div class="feature-desc">用大白话讲清楚，不着急</div>
+      </button>
+      <button class="feature f4" data-scene="speak">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></div>
+        <div class="feature-title">帮我说清楚</div>
+        <div class="feature-desc">说出来，我帮您记下来</div>
+      </button>
+    </div>
+
+
+    <div class="home-foot">
+      <button class="big-mic" id="homeMic"><span class="ring"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></span><span>点这里说话</span></button>
+    </div>
+  </section>
+
+
+  <section id="chat" hidden>
   <header>
+    <button class="hdr-btn" id="backBtn" aria-label="返回首页">‹ 首页</button>
     <div class="title-wrap">
-      <h1>AI 陪伴助手</h1>
-      <div class="subtitle">大字 · 清晰 · 一步一步帮您找答案</div>
+      <h1 id="chatTitle" tabindex="-1">AI 陪伴助手</h1>
+      <div class="subtitle" id="sceneHint">慢慢说，我认真听</div>
       <span class="mode-tag" id="modeTag">演示模式</span>
     </div>
     <button class="hdr-btn" id="fontBtn" aria-label="调整字号">A+</button>
     <button class="hdr-btn" id="setBtn" aria-label="设置">设置</button>
   </header>
-
-  <div id="messages" aria-live="polite"></div>
 
   <details class="integration-panel" id="documentsPanel" hidden>
     <summary>阅读资料</summary>
@@ -288,10 +479,13 @@ header :focus-visible{ outline-color:var(--brand-ink); }
     <div class="tip" id="documentStatus" role="status"></div>
   </details>
 
+  <div id="messages" aria-live="polite"></div>
+
   <footer>
     <div id="serviceStatus" role="status"></div>
-    <div class="integration-actions" id="voiceActions" hidden>
-      <button class="btn ghost" id="recordBtn">开始说话</button>
+    <div id="voiceActions" hidden>
+      <button class="voice-primary" id="recordBtn">开始说话</button>
+      <button class="btn ghost" id="browserRecordBtn" hidden>浏览器听写</button>
     </div>
     <div id="voiceStatus" role="status"></div>
     <div id="chatRequestStatus" class="tip" role="status"></div>
@@ -303,10 +497,12 @@ header :focus-visible{ outline-color:var(--brand-ink); }
     </div>
   </footer>
 
+  </section>
+
   <!-- 设置面板 -->
   <div class="mask" id="mask">
-    <div class="sheet">
-      <h2>设置</h2>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">设置</h2>
       <div class="set-row">
         <div><div class="set-label">字体大小</div><div class="tip">让文字更大更好读</div></div>
         <div class="stepper">
@@ -327,6 +523,14 @@ header :focus-visible{ outline-color:var(--brand-ink); }
         <div class="seg">
           <button id="modeDemo" class="on">演示</button>
           <button id="modeLive">联机</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-label">朗读语速</div>
+        <div class="seg" id="speechSpeed">
+          <button data-speed="0.8" aria-pressed="false">慢</button>
+          <button data-speed="1" class="on" aria-pressed="true">正常</button>
+          <button data-speed="1.2" aria-pressed="false">快</button>
         </div>
       </div>
       <div id="apiWrap" style="display:none;">
@@ -367,7 +571,11 @@ function saveDraft(field, value = field.value){
 }
 
 draftFields.forEach(field => field.addEventListener('input', () => saveDraft(field)));
-const DEFAULT_API_BASE = 'http://127.0.0.1:8000';
+const separateLocalFrontend = location.port === '5173'
+  && ['127.0.0.1', 'localhost'].includes(location.hostname);
+const DEFAULT_API_BASE = location.protocol === 'file:' || separateLocalFrontend
+  ? 'http://127.0.0.1:8000'
+  : location.origin;
 const DEFAULT_REQUEST_TIMEOUT_MS = 45000;
 const DEFAULT_CHAT_KEY_TTL_MS = 300000;
 const pendingChatKey = 'elder-assistant-pending-chat';
@@ -378,7 +586,20 @@ const CONFIRM = '/api/v1/confirm';
 const SPEECH = '/api/v1/speech';
 const DOCUMENTS = '/api/v1/documents';
 const DOCUMENT_CHAT = '/api/v1/document-chat';
+const knowledgeDiagnostics = [
+  '本次结果来自团队整理的演示资料（链接已人工核验），不是实时知乎检索结果，也没有混入任何模型生成的链接或出处。',
+  '未配置知乎 Access Secret，本次使用团队整理的演示资料；配置 ZHIHU_ACCESS_SECRET 后即可检索知乎站内内容。',
+  '知乎检索暂不可用，已改为查询团队整理的演示资料。',
+];
 const documentState = {active: null, sessionId: null};
+const scenes = {
+  query: {title:'帮我查一查', hint:'查社区活动、政策或生活信息。'},
+  read: {title:'帮我读一读', hint:'可以导入通知或资料，再接着问。'},
+  explain: {title:'帮我弄明白', hint:'说说哪里看不明白，我会尽量用简单的话解释。'},
+  speak: {title:'帮我说清楚', hint:'说完先核对转写文字，再点发送。'},
+};
+const BrowserRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const canBrowserRead = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
 
 const state = {
   mode: 'demo',                 // 'demo' | 'live'
@@ -389,6 +610,8 @@ const state = {
   displayedRequestKey: null,
   servicesCheck: 0,
   speech: null,
+  speechSpeed: 1,
+  browserRecorder: null,
   recording: null,
   startingRecording: false,
   playback: null,
@@ -410,7 +633,7 @@ function el(tag, cls, text){
 }
 function revealMessage(row){
   requestAnimationFrame(() => {
-    if(!row.isConnected) return;
+    if(!row.isConnected || $('#chat').hidden) return;
     const visibleTop = document.querySelector('header').getBoundingClientRect().bottom + 8;
     const visibleBottom = document.querySelector('footer').getBoundingClientRect().top - 8;
     const bounds = row.getBoundingClientRect();
@@ -482,7 +705,7 @@ function addBubble(role, opt){
       acts.appendChild(yes); acts.appendChild(edit);
       bubble.appendChild(acts);
     }
-    if(opt.speak && state.speech?.tts_enabled) addReadAloud(bubble, opt.message);
+    if(opt.speak && (state.speech?.tts_enabled || canBrowserRead)) addReadAloud(bubble, opt.message);
   }
   row.appendChild(bubble);
   msgs.appendChild(row);
@@ -547,6 +770,8 @@ function setBusy(v){
   }
   $('#askDocument').disabled = blocked || !documentState.active;
   $('#recordBtn').disabled = v || state.startingRecording;
+  $('#browserRecordBtn').disabled = blocked && !state.browserRecorder;
+  $('#backBtn').disabled = blocked;
 }
 
 /* ---------- 会话重置 ---------- */
@@ -746,6 +971,14 @@ function showError(error, keyedChat = false){
   }
 }
 
+function readerWarnings(warnings){
+  return (warnings || []).map(warning => {
+    // The API can combine diagnostics and reader-facing notices in one string.
+    for(const diagnostic of knowledgeDiagnostics) warning = warning.replace(diagnostic, '');
+    return warning.trim();
+  }).filter(Boolean);
+}
+
 function handleResponse(data){
   if(data.__error) throw new RequestError(data.__error);
   if(!['answered', 'needs_clarification'].includes(data.status)
@@ -759,10 +992,10 @@ function handleResponse(data){
   addBubble('bot',{
     message:data.message,
     isMock:data.is_mock,
-    warnings:data.warnings,
+    warnings:readerWarnings(data.warnings),
     sources:data.sources,
     ask:!!(state.confirmationId && data.can_confirm),
-    speak:state.mode === 'live' && data.status === 'answered'
+    speak:data.status === 'answered'
   });
   if(data.status === 'answered') addSystemRestart();
 }
@@ -858,30 +1091,41 @@ $('#hcOn').onclick=()=>setHC(true);
 $('#hcOff').onclick=()=>setHC(false);
 
 // 模式
+function setConnectionLabel(label){
+  $('#modeTag').textContent = label;
+  $('#modePillText').textContent = label;
+}
+
+function showVoiceActions(canRecord, browserFallback = !canRecord){
+  const browserAvailable = !!BrowserRecognition && (browserFallback || !!state.browserRecorder);
+  $('#recordBtn').hidden = !canRecord;
+  $('#browserRecordBtn').hidden = !browserAvailable;
+  $('#voiceActions').hidden = !canRecord && !browserAvailable;
+}
+
 async function checkServices(){
   const check = ++state.servicesCheck;
-  const modeTag = $('#modeTag');
   const status = $('#serviceStatus');
   state.speech = null;
   state.chatTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS;
   state.chatKeyTtlMs = DEFAULT_CHAT_KEY_TTL_MS;
-  $('#voiceActions').hidden = true;
+  showVoiceActions(false);
   if(state.mode !== 'live'){
     status.textContent = '';
     return;
   }
-  modeTag.textContent = '正在连接';
+  setConnectionLabel('正在连接');
   status.textContent = '';
   const [health, speech] = await Promise.allSettled([
     apiRequest('/health'), apiRequest(SPEECH + '/capabilities')
   ]);
   if(check !== state.servicesCheck) return;
   if(health.status !== 'fulfilled' || health.value.status !== 'ok'){
-    modeTag.textContent = '未连接';
+    setConnectionLabel('未连接');
     status.textContent = '连不上后端。请检查服务和设置中的后端地址，或使用内置演示。';
     return;
   }
-  modeTag.textContent = health.value.llm_mode === 'mock' ? '联机 · 模拟模型' : '联机';
+  setConnectionLabel(health.value.llm_mode === 'mock' ? '联机 · 模拟模型' : '联机');
   const chatTimeout = health.value.chat_frontend_timeout_ms;
   const keyTtl = health.value.chat_idempotency_ttl_ms;
   if(Number.isInteger(chatTimeout) && chatTimeout > 0) state.chatTimeoutMs = chatTimeout;
@@ -891,14 +1135,14 @@ async function checkServices(){
   const formats = state.speech?.accepted_media_types || [];
   const compatibleRecording = recordingSupported && supportedRecordingType(formats);
   const canRecord = state.speech?.asr_enabled && compatibleRecording;
-  $('#voiceActions').hidden = !canRecord;
+  showVoiceActions(canRecord, !canRecord || state.speech?.provider_status?.asr === 'error');
   if(state.speech?.configuration_error){
     status.textContent = state.speech.configuration_error.message;
-  }else if(!canRecord && !state.speech?.tts_enabled){
+  }else if(!canRecord && !BrowserRecognition && !state.speech?.tts_enabled && !canBrowserRead){
     status.textContent = '当前无法录音或朗读，请用文字输入。';
-  }else if(!canRecord){
+  }else if(!canRecord && !BrowserRecognition){
     status.textContent = '当前无法录音，请用文字输入。';
-  }else if(!state.speech?.tts_enabled){
+  }else if(!state.speech?.tts_enabled && !canBrowserRead){
     status.textContent = '当前无法朗读，请阅读文字回答。';
   }
 }
@@ -908,10 +1152,11 @@ function setMode(mode, {force = false, restoreDrafts = false} = {}){
   state.mode = mode;
   $('#modeDemo').classList.toggle('on',mode==='demo');
   $('#modeLive').classList.toggle('on',mode==='live');
-  $('#modeTag').textContent = mode==='demo' ? '内置演示' : '正在连接';
+  setConnectionLabel(mode==='demo' ? '内置演示' : '正在连接');
   $('#apiWrap').style.display = mode==='live' ? 'block' : 'none';
   $('#modeTip').textContent = mode==='demo' ? '内置样例可离线体验' : '连接后端，状态栏显示模型模式';
   $('#documentsPanel').hidden = mode !== 'live';
+  updateSceneHint();
   resetChat({restoreDrafts});
   checkServices();
 }
@@ -965,6 +1210,7 @@ async function transcribe(blob){
     voiceStatus.textContent = (data.is_mock ? '模拟转写。' : '') + '请核对或修改这段文字，再点发送。';
   } catch(error) {
     voiceStatus.textContent = error.message + ' 您也可以用文字输入。';
+    showVoiceActions(true, true);
   } finally {
     setBusy(false);
     input.focus();
@@ -972,7 +1218,7 @@ async function transcribe(blob){
 }
 
 recordBtn.onclick = async () => {
-  if(state.busy || state.startingRecording) return;
+  if(state.busy || state.startingRecording || recordBtn.hidden) return;
   if(state.recording){
     if(state.recording.state === 'recording'){
       recordBtn.disabled = true;
@@ -1003,6 +1249,7 @@ recordBtn.onclick = async () => {
       clearTimeout(maxTime);
       stream.getTracks().forEach(track => track.stop());
       state.recording = null;
+      recordBtn.classList.remove('recording');
       recordBtn.textContent = '开始说话';
     };
     recorder.ondataavailable = event => { if(event.data.size) chunks.push(event.data); };
@@ -1020,10 +1267,12 @@ recordBtn.onclick = async () => {
     };
     recorder.start();
     state.recording = recorder;
+    recordBtn.classList.add('recording');
     recordBtn.textContent = '结束录音';
     voiceStatus.textContent = '正在录音，说完请点“结束录音”。';
   } catch {
     stream?.getTracks().forEach(track => track.stop());
+    showVoiceActions(true, true);
     voiceStatus.textContent = '无法开始录音，请检查麦克风权限，或继续用文字。';
   } finally {
     state.startingRecording = false;
@@ -1031,24 +1280,67 @@ recordBtn.onclick = async () => {
   }
 };
 
+const browserRecordBtn = $('#browserRecordBtn');
+browserRecordBtn.onclick = () => {
+  if(state.browserRecorder){
+    state.browserRecorder.stop();
+    return;
+  }
+  if(state.busy || browserRecordBtn.hidden) return;
+  if(input.value.trim()){
+    voiceStatus.textContent = '请先发送或清空输入框里的文字。';
+    input.focus();
+    return;
+  }
+  const recognition = new BrowserRecognition();
+  recognition.lang = 'zh-CN';
+  recognition.onresult = event => {
+    input.value = event.results[0][0].transcript;
+    saveDraft(input);
+    voiceStatus.textContent = '这是浏览器听写的结果。请核对或修改后再发送。';
+  };
+  recognition.onerror = () => {
+    voiceStatus.textContent = '浏览器听写未完成，请检查麦克风权限或用文字输入。';
+  };
+  const finish = () => {
+    state.browserRecorder = null;
+    browserRecordBtn.textContent = '浏览器听写';
+    setBusy(false);
+    input.focus();
+  };
+  recognition.onend = finish;
+  state.browserRecorder = recognition;
+  browserRecordBtn.textContent = '结束浏览器听写';
+  voiceStatus.textContent = '浏览器正在听写，说完后请核对文字。';
+  setBusy(true);
+  try {
+    recognition.start();
+  } catch {
+    voiceStatus.textContent = '浏览器无法开始听写，请用文字输入。';
+    finish();
+  }
+};
+
 function clearPlayback(){
   if(!state.playback) return;
-  const {audio, url} = state.playback;
-  audio.pause();
-  audio.remove();
-  URL.revokeObjectURL(url);
+  const {stop} = state.playback;
   state.playback = null;
+  stop();
 }
 
 function addReadAloud(bubble, text){
   const wrapper = el('div','voice-action');
-  const button = el('button','btn ghost','朗读这条回答');
+  const button = el('button','speak-btn','读给我听');
+  const browserButton = el('button','btn ghost','用浏览器朗读');
+  button.hidden = !state.speech?.tts_enabled;
+  browserButton.hidden = button.hidden ? !canBrowserRead : true;
   const status = el('div','tip');
   status.setAttribute('role', 'status');
   button.onclick = async () => {
     if(state.busy || state.recording || state.startingRecording) return;
     if(Array.from(text).length > 2000){
       status.textContent = '这条回答太长，当前可以阅读文字。';
+      browserButton.hidden = !canBrowserRead;
       return;
     }
     setBusy(true);
@@ -1056,26 +1348,62 @@ function addReadAloud(bubble, text){
     clearPlayback();
     status.textContent = '正在准备朗读…';
     try {
-      const result = await apiRequest(SPEECH + '/synthesize', {body:{text, speed:1}, binary:true});
+      const result = await apiRequest(SPEECH + '/synthesize', {body:{text, speed:state.speechSpeed}, binary:true});
       const audio = el('audio');
       const url = URL.createObjectURL(result.blob);
       audio.controls = true;
       audio.src = url;
-      audio.onerror = () => { status.textContent = '音频无法播放，请阅读上面的文字。'; };
+      audio.onerror = () => {
+        status.textContent = '音频无法播放，请阅读上面的文字。';
+        browserButton.hidden = !canBrowserRead;
+      };
       wrapper.appendChild(audio);
-      state.playback = {audio, url};
+      state.playback = {audio, stop(){
+        audio.pause();
+        audio.remove();
+        URL.revokeObjectURL(url);
+      }};
       status.textContent = result.isMock ? '模拟音频' : '朗读已准备好。';
       audio.play().catch(() => {
         if(state.playback?.audio === audio) status.textContent += ' 请按播放键。';
       });
     } catch(error) {
       status.textContent = error.message + ' 您仍可阅读上面的文字。';
+      browserButton.hidden = !canBrowserRead;
     } finally {
       button.disabled = false;
       setBusy(false);
     }
   };
-  wrapper.append(button, status);
+  browserButton.onclick = () => {
+    if(state.busy || state.recording || state.startingRecording) return;
+    if(state.playback?.browserButton === browserButton){
+      clearPlayback();
+      status.textContent = '已停止朗读。';
+      return;
+    }
+    clearPlayback();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'zh-CN';
+    utterance.rate = state.speechSpeed;
+    const finish = message => {
+      if(state.playback?.browserButton !== browserButton) return;
+      state.playback = null;
+      browserButton.textContent = '用浏览器朗读';
+      status.textContent = message;
+    };
+    utterance.onend = () => finish('朗读结束。');
+    utterance.onerror = () => finish('浏览器朗读未完成，请阅读文字。');
+    state.playback = {browserButton, stop(){
+      speechSynthesis.cancel();
+      browserButton.textContent = '用浏览器朗读';
+      status.textContent = '';
+    }};
+    browserButton.textContent = '停止浏览器朗读';
+    status.textContent = '浏览器正在朗读。';
+    speechSynthesis.speak(utterance);
+  };
+  wrapper.append(button, browserButton, status);
   bubble.appendChild(wrapper);
 }
 
@@ -1095,7 +1423,8 @@ function showDocumentResult(result, target){
   const bubble = addBubble('bot', {
     message:[result.message, ...parts.map(item => (item.kind === 'explanation' ? '解释：' : '') + item.text)].join('\n\n'),
     warnings:result.issues.map(issue => issue.message),
-    sources:result.sources.map(documentSource)
+    sources:result.sources.map(documentSource),
+    speak:true
   });
   const provenance = result.provenance;
   if(provenance.llm_mode === 'mock') bubble.prepend(el('div','mock-tag','模拟理解'));
@@ -1202,10 +1531,98 @@ $('#askDocument').onclick = () => {
   });
 };
 
-// 设置面板
-$('#setBtn').onclick=()=>$('#mask').classList.add('show');
-$('#closeSheet').onclick=()=>$('#mask').classList.remove('show');
-$('#mask').addEventListener('click',e=>{ if(e.target===$('#mask')) $('#mask').classList.remove('show'); });
+// 首页与四个入口共享同一段对话。地址中的入口也用于刷新后恢复。
+let activeScene = '';
+const home = $('#home');
+const chat = $('#chat');
+const documentsPanel = $('#documentsPanel');
+const settings = $('#mask');
+let settingsOpener = null;
+
+function updateSceneHint(){
+  if(!activeScene) return;
+  $('#sceneHint').textContent = activeScene === 'read' && state.mode === 'demo'
+    ? '阅读资料需要联机。您也可以先练习用文字提问。'
+    : scenes[activeScene].hint;
+}
+
+function sceneFromLocation(){
+  const scene = location.hash.slice(1);
+  return Object.hasOwn(scenes, scene) ? scene : '';
+}
+
+function renderScene(focus = true){
+  const scene = sceneFromLocation();
+  if(scene !== activeScene && (state.recording || state.startingRecording || state.browserRecorder)){
+    history.replaceState(null, '', activeScene ? '#' + activeScene : location.pathname + location.search);
+    return;
+  }
+  if(activeScene === 'read' && scene !== 'read') documentsPanel.open = false;
+  activeScene = scene;
+  home.hidden = !!scene;
+  chat.hidden = !scene;
+  if(scene){
+    $('#chatTitle').textContent = scenes[scene].title;
+    updateSceneHint();
+    if(scene === 'read') documentsPanel.open = true;
+    if(focus) $('#chatTitle').focus({preventScroll:true});
+  }else{
+    clearPlayback();
+    if(focus) home.querySelector('h1').focus({preventScroll:true});
+  }
+  if(focus) window.scrollTo(0, 0);
+}
+
+function openScene(scene){
+  const url = new URL(location.href);
+  url.hash = scene;
+  if(url.href !== location.href) history.pushState(null, '', url);
+  renderScene();
+}
+
+for(const card of home.querySelectorAll('[data-scene]')){
+  card.onclick = () => openScene(card.dataset.scene);
+}
+$('#backBtn').onclick = () => openScene('');
+window.addEventListener('hashchange', () => renderScene());
+
+$('#homeMic').onclick = () => {
+  openScene('speak');
+  if(!recordBtn.hidden) recordBtn.click();
+  else if(!browserRecordBtn.hidden) browserRecordBtn.click();
+  else input.focus();
+};
+
+function closeSettings(){
+  if(!settingsOpener) return;
+  settings.classList.remove('show');
+  home.inert = chat.inert = false;
+  settingsOpener.focus();
+  settingsOpener = null;
+}
+
+for(const button of document.querySelectorAll('#setBtn, .btn-settings')){
+  button.onclick = () => {
+    settingsOpener = button;
+    settings.classList.add('show');
+    home.inert = chat.inert = true;
+    $('#closeSheet').focus();
+  };
+}
+$('#closeSheet').onclick = closeSettings;
+settings.addEventListener('click', event => { if(event.target === settings) closeSettings(); });
+settings.addEventListener('keydown', event => { if(event.key === 'Escape') closeSettings(); });
+
+const speedButtons = [...$('#speechSpeed').querySelectorAll('button')];
+for(const button of speedButtons){
+  button.onclick = () => {
+    state.speechSpeed = Number(button.dataset.speed);
+    for(const option of speedButtons){
+      option.classList.toggle('on', option === button);
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+  };
+}
 
 // 启动
 applyScale();
@@ -1213,6 +1630,7 @@ const resumedRequest = readPendingChat();
 if(location.protocol !== 'file:' && resumedRequest) state.apiBase = resumedRequest.apiBase;
 $('#apiBase').value = state.apiBase;
 setMode(location.protocol === 'file:' ? 'demo' : 'live', {force:true, restoreDrafts:true});
+renderScene(false);
 </script>
 </body>
 </html>

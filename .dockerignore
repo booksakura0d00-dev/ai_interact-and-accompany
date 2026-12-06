@@ -1,0 +1,17 @@
+*
+!backend/
+backend/*
+!backend/app/
+!backend/requirements-lock.txt
+!backend/serve.py
+!frontend/
+frontend/*
+!frontend/index.html
+**/__pycache__/
+**/*.pyc
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.log
+**/private_data/

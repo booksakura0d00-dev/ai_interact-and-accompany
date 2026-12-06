@@ -39,7 +39,8 @@ async function open(browser, abortFirst = false) {
   });
   page.on('pageerror', error => errors.push(error.name));
   await page.goto(origin);
-  await page.getByText('联机 · 模拟模型',{exact:true}).waitFor();
+  await page.locator('#modePillText').filter({hasText:'联机 · 模拟模型'}).waitFor();
+  await page.getByRole('button', {name:'帮我查一查'}).click();
   return {context, page, requests, errors};
 }
 
@@ -91,7 +92,7 @@ async function main() {
     const original = key(aborted.requests[0]);
     assert(original);
     await aborted.page.reload();
-    await aborted.page.getByText('联机 · 模拟模型',{exact:true}).waitFor();
+    await aborted.page.locator('#modeTag').filter({hasText:'联机 · 模拟模型'}).waitFor();
     assert.equal(await aborted.page.locator('#input').inputValue(),'held');
     assert.equal((await aborted.page.evaluate(name => JSON.parse(sessionStorage.getItem(name)), pendingKey)).key,original);
     assert.equal(aborted.requests.length,1);
@@ -142,7 +143,7 @@ async function main() {
       apiBase:'http://127.0.0.1:8000', expiresAt:Date.now()-1000,
     })), pendingKey);
     await expired.page.reload();
-    await expired.page.getByText('联机 · 模拟模型',{exact:true}).waitFor();
+    await expired.page.locator('#modeTag').filter({hasText:'联机 · 模拟模型'}).waitFor();
     await expired.page.locator('#sendBtn').click();
     await expired.page.getByText('已超过保留期限',{exact:false}).waitFor();
     assert.equal(expired.requests.length,0);

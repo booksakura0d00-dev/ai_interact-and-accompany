@@ -1,6 +1,8 @@
 # Person 4 适老化前端
 
-前端沿用原始单文件 HTML、CSS 和 JavaScript。用浏览器打开 `index.html` 可体验内置样例。从项目根目录启动静态 HTTP 服务后默认联机：
+当前前端包含四个功能入口，使用单文件 HTML、CSS 和 JavaScript。从仓库根目录执行 `.\.venv\Scripts\python.exe backend/serve.py` 后，打开 <http://127.0.0.1:8000/> 可直接联机。CloudBase 使用同一入口提供页面和 API。
+
+也可用浏览器打开 `index.html` 体验内置样例，或在已运行本地后端时单独预览前端：
 
 ```powershell
 .\.venv\Scripts\python.exe -m http.server 5173 --bind 127.0.0.1 --directory frontend

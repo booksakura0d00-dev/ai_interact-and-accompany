@@ -4,7 +4,7 @@
 
 ## 快速启动（Windows PowerShell）
 
-需要 Python 3.10 或更新版本。请在仓库根目录运行。首次启动时创建虚拟环境和安装依赖。
+需要 Python 3.10。下载或克隆仓库后，从仓库根目录运行以下命令。前端是单文件网页，无需安装 Node.js。
 
 ```powershell
 python -m venv .venv
@@ -13,12 +13,10 @@ $env:LLM_MODE = 'mock'
 $env:DOCUMENT_LLM_MODE = 'mock'
 $env:SPEECH_MODE = 'mock'
 $env:KNOWLEDGE_MODE = 'curated'
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe backend/serve.py
 ```
 
-访问 <http://127.0.0.1:8000/docs>，可以直接点开 API、点击 Try it out 并提交 JSON。健康检查：<http://127.0.0.1:8000/health>。用 Ctrl+C 停止服务。不需要激活虚拟环境，也不必修改 PowerShell 执行策略。
-
-直接打开 <http://127.0.0.1:8000/> 会跳转到 `/docs`。聊天界面由另一个 PowerShell 终端启动，见 [前端说明](frontend/README.md)。在浏览器地址栏打开 `/api/v1/chat` 会发送 GET，而聊天接口要求 POST；请在 `/docs` 展开 `POST /api/v1/chat`，点 Try it out，填写 `{"text":"手机字体怎么调大"}` 后点 Execute。修改代码后需要停止并重新启动服务，或在本地开发命令末尾加 `--reload` 自动加载修改。
+打开 <http://127.0.0.1:8000/> 体验网页。API 文档位于 <http://127.0.0.1:8000/docs>，健康检查位于 <http://127.0.0.1:8000/health>。用 Ctrl+C 停止服务。
 
 macOS/Linux 使用 `python3 -m venv .venv`，将上述 Python 路径改为 `.venv/bin/python`。安装文件分为 `requirements.txt`（允许版本范围）与 `requirements-lock.txt`（本次实测完整版本）；团队复现优先使用后者。Python 与平台升级后需重新验证。
 
@@ -64,13 +62,31 @@ macOS/Linux 使用 `python3 -m venv .venv`，将上述 Python 路径改为 `.ven
 
 ## 配置真实 API
 
-参照 [配置模板](backend/.env.example)，在本机创建自己的 `backend/.env`。模板中的凭据项请填入你自己的值，实际凭据只保存在本机。
+参照 [配置模板](backend/.env.example)，在本机创建自己的 `backend/.env`。部署时通过 CloudBase 服务的运行环境变量配置凭据。
 
 - **DeepSeek 对话**使用 `LLM_MODE=openai_compatible`、`LLM_BASE_URL=https://api.deepseek.com` 和已获授权的模型 ID。资料阅读的模型由 `DOCUMENT_LLM_MODE` 独立控制。真实模式下可用「试读示例」体验。
 - **Qwen 语音**使用 `SPEECH_MODE=qwen`。需先开通阿里云百炼，并配置与调用地域及业务空间匹配的凭据。见 [语音接口说明](docs/PERSON2_SPEECH.md)。
 - **知乎知识检索**使用 `KNOWLEDGE_MODE=auto` 或 zhihu，并配置知乎开放平台授权。见 [知识服务说明](docs/PERSON3_KNOWLEDGE.md)。
 
-用新开的 PowerShell 直接执行上文的 Uvicorn 启动命令，即可使用 .env 中的模式。若沿用离线启动用过的终端，先移除 `LLM_MODE`、`DOCUMENT_LLM_MODE`、`SPEECH_MODE` 和 `KNOWLEDGE_MODE` 的临时环境变量，因为环境变量优先于 .env。刷新前端后在「设置」中选择「联机」。
+用新开的 PowerShell 执行 `.\.venv\Scripts\python.exe backend/serve.py`，即可使用 `backend/.env` 中的模式。若沿用离线启动用过的终端，先移除 `LLM_MODE`、`DOCUMENT_LLM_MODE`、`SPEECH_MODE` 和 `KNOWLEDGE_MODE` 的临时环境变量。环境变量优先于 `.env`。刷新前端后在「设置」中选择「联机」。
+
+## 部署到腾讯云 CloudBase
+
+在云托管中选择 Git 平台部署，选本仓库及 `main` 分支。构建上下文和 Dockerfile 目录均为仓库根目录（`./`），文件名为 `Dockerfile`，服务端口为 `8000`。如需填写 HTTP 健康检查路径，使用 `/health`。同一服务提供首页和 API，前端联机时默认使用同源地址。
+
+| 环境变量 | 建议配置 |
+| --- | --- |
+| `LLM_MODE` | `openai_compatible`，启用真实对话模型 |
+| `DOCUMENT_LLM_MODE` | `openai_compatible`，对内置示例启用真实资料模型 |
+| `LLM_BASE_URL` | `https://api.deepseek.com` |
+| `LLM_MODEL` | `deepseek-flash`，或账户已开通的其他 Chat Completions 模型 |
+| `LLM_API_KEY` | 自己的 DeepSeek API 密钥，在控制台填写 |
+| `LLM_JSON_MODE` / `LLM_THINKING` | 对上面的 DeepSeek 模型使用 `true` / `disabled` |
+| `KNOWLEDGE_MODE` | `curated` 使用随仓库提供的资料。配置知乎检索凭据后可用 `auto` |
+| `ZHIHU_ACCESS_SECRET` | 可选，知乎实时检索所用的 Access Secret |
+| `SPEECH_MODE` | `mock` 使用文字交互。开通对应 Qwen 语音模型后可设为 `qwen` |
+
+启用 Qwen 时还需在控制台设置 `SPEECH_API_KEY`（或 `DASHSCOPE_API_KEY`）、`SPEECH_ASR_BASE_URL` 等语音配置，见 [语音接口说明](docs/PERSON2_SPEECH.md)和[变量模板](backend/.env.example)。容器默认监听 `0.0.0.0:8000`，按上面的端口部署时无需另填 `PORT`。默认单进程保存会话，部署时保持最多一个实例。公开评审前用无痕窗口检查首页、`/health` 和一次真实问答。
 
 ## 工程导航
 
@@ -92,7 +108,7 @@ presentation/            Person 5 工作入口说明
 
 ## 当前边界
 
-这是本地联调版本。会话默认闲置 30 分钟后失效，最多 500 个，每个保存最近 20 条消息；数据仅在内存中，过期会在下一次请求时清理，退出进程后清空。只运行一个 worker；不支持多进程共享会话。未实现登录、用户绑定、持久化或公网限流，不适合直接对公网开放。`session_id` 是不可预测的会话标识，但不等于身份认证。
+这是比赛演示版本。会话默认闲置 30 分钟后失效，最多 500 个，每个保存最近 20 条消息。数据保存在单个进程的内存中，进程退出后清空。目前没有登录、持久化或应用层公网限流。公开演示时请在托管平台或模型供应商侧控制访问和额度。
 
 Mock 意图识别使用少量规则，不能代表真实老人、方言或断续表达的普遍准确率。安全层采用保守关键词和模型分类复核，可能误拦截或漏检；不构成医疗或金融产品认证。系统不执行预约、购买、转账等操作。模块设计与范围见 [架构说明](docs/ARCHITECTURE.md) 和 [资料阅读 API](docs/INFORMATION_API_GUIDE.md)。
 
