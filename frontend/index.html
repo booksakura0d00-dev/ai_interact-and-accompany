@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 陪伴助手 · 适老化信息无障碍</title>
+<style>
+/* ============ 主题变量：方便高对比度切换 ============ */
+:root{
+  --scale: 1;                       /* 字号缩放，由 A+/A- 控制 */
+  --bg: #eef1f5;
+  --panel: #ffffff;
+  --ink: #16202b;                   /* 主文字 */
+  --ink-soft: #48586a;              /* 次要文字 */
+  --line: #cdd6e0;
+  --brand: #1a56a0;                 /* 主色 深蓝 */
+  --brand-deep: #123f78;
+  --brand-ink: #ffffff;             /* 主色上的文字 */
+  --user-bubble: #1a56a0;
+  --user-ink: #ffffff;
+  --warn-bg: #fff3e6;
+  --warn-ink: #8a3b0f;
+  --warn-line: #e0a066;
+  --risk-bg: #fdeaea;
+  --risk-ink: #8c1d1d;
+  --ok: #17663a;
+  --shadow: 0 6px 22px rgba(20,40,70,.10);
+  --radius: 18px;
+}
+/* 高对比度主题 */
+body.hc{
+  --bg: #000000;
+  --panel: #0a0a0a;
+  --ink: #ffffff;
+  --ink-soft: #e8e8e8;
+  --line: #ffffff;
+  --brand: #ffe600;
+  --brand-deep: #ffe600;
+  --brand-ink: #000000;
+  --user-bubble: #ffe600;
+  --user-ink: #000000;
+  --warn-bg: #2a2200;
+  --warn-ink: #ffe600;
+  --warn-line: #ffe600;
+  --risk-bg: #3a0000;
+  --risk-ink: #ff9a9a;
+  --ok: #7dffa8;
+  --shadow: 0 0 0 2px #ffffff;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Heiti SC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: calc(18px * var(--scale));
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ============ 手机外框：电脑上居中成一部手机，手机上铺满 ============ */
+.app{
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: var(--shadow);
+}
+@media (min-width: 520px){
+  body{ padding: 18px 0; }
+  .app{ min-height: calc(100vh - 36px); border-radius: 28px; overflow: clip; }
+}
+
+/* ============ 顶部标题栏 ============ */
+header{
+  position: sticky; top: 0; z-index: 20;
+  background: var(--brand);
+  color: var(--brand-ink);
+  padding: calc(14px * var(--scale)) calc(16px * var(--scale));
+  display: flex; align-items: center; gap: 12px;
+}
+.title-wrap{ flex:1; min-width:0; }
+h1{ font-size: calc(21px * var(--scale)); margin:0; font-weight:800; letter-spacing:.5px; }
+.subtitle{ font-size: calc(13px * var(--scale)); opacity:.92; margin-top:2px; }
+.hdr-btn{
+  background: rgba(255,255,255,.18); color: var(--brand-ink);
+  border: 2px solid rgba(255,255,255,.55);
+  border-radius: 14px; min-width: 52px; min-height: 52px;
+  font-size: calc(16px * var(--scale)); font-weight:700; cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+body.hc .hdr-btn{ border-color:#000; background:#000; color:#ffe600; }
+.hdr-btn:active{ transform: scale(.95); }
+
+/* 模式标签 */
+.mode-tag{
+  display:inline-block; font-size: calc(12px * var(--scale)); font-weight:700;
+  padding: 2px 10px; border-radius: 999px; margin-top:6px;
+  background: rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.5);
+}
+
+/* ============ 消息区 ============ */
+#messages{
+  flex: 1;
+  padding: calc(16px * var(--scale)) calc(14px * var(--scale)) calc(10px * var(--scale));
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: calc(14px * var(--scale));
+  -webkit-overflow-scrolling: touch;
+}
+.row{ display:flex; gap:10px; align-items:flex-start; }
+.row.user{ justify-content:flex-end; }
+.row.bot{ justify-content:flex-start; }
+.avatar{
+  flex:0 0 auto; width: calc(40px * var(--scale)); height: calc(40px * var(--scale));
+  border-radius: 50%; background: var(--brand); color: var(--brand-ink);
+  display:flex;align-items:center;justify-content:center;
+  font-size: calc(20px * var(--scale)); font-weight:800;
+}
+.bubble{
+  max-width: 82%; padding: calc(12px * var(--scale)) calc(14px * var(--scale));
+  border-radius: var(--radius); font-size: calc(18px * var(--scale));
+  word-break: break-word; white-space: pre-wrap;
+}
+.row.bot .bubble{ background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-top-left-radius: 6px; }
+.row.user .bubble{ background: var(--user-bubble); color: var(--user-ink); border-top-right-radius: 6px; }
+.bubble .who{ font-size: calc(12px * var(--scale)); opacity:.75; margin-bottom:4px; font-weight:700; }
+
+/* Mock 标签 */
+.mock-tag{
+  display:inline-block; font-size: calc(12px * var(--scale)); font-weight:800;
+  color: var(--warn-ink); background: var(--warn-bg);
+  border:1.5px solid var(--warn-line); border-radius:10px;
+  padding: 2px 10px; margin-bottom:8px;
+}
+
+/* 来源卡片 */
+.sources{ margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+.src-title-label{ font-size: calc(13px * var(--scale)); font-weight:800; color:var(--ink-soft); }
+.source{
+  display:block; text-decoration:none; color:var(--ink);
+  background: var(--bg); border:1.5px solid var(--line);
+  border-radius:12px; padding: calc(9px * var(--scale)) calc(11px * var(--scale));
+}
+a.source:active{ background: var(--line); }
+.source .s-t{ font-weight:800; font-size: calc(15px * var(--scale)); }
+.source .s-n{ font-size: calc(12px * var(--scale)); color:var(--ink-soft); margin:2px 0 4px; }
+.source .s-s{ font-size: calc(14px * var(--scale)); color:var(--ink-soft); }
+
+/* 警告 / 风险 条 */
+.note{
+  margin-top:10px; border-radius:12px; padding: calc(9px * var(--scale)) calc(11px * var(--scale));
+  font-size: calc(14px * var(--scale)); font-weight:600;
+}
+.note.warn{ background: var(--warn-bg); color: var(--warn-ink); border:1.5px solid var(--warn-line); }
+.note.risk{ background: var(--risk-bg); color: var(--risk-ink); border:1.5px solid var(--risk-ink); font-weight:800; }
+
+/* 追问操作按钮组 */
+.ask-actions{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+.btn{
+  border:none; border-radius:14px; min-height: calc(56px * var(--scale));
+  padding: 0 calc(18px * var(--scale)); font-size: calc(17px * var(--scale));
+  font-weight:800; cursor:pointer; flex:1; min-width: 120px;
+}
+.btn.primary{ background: var(--brand); color: var(--brand-ink); }
+.btn.primary:active{ background: var(--brand-deep); }
+.btn.ghost{ background: var(--panel); color: var(--brand); border:2.5px solid var(--brand); }
+body.hc .btn.ghost{ color:#ffe600; border-color:#ffe600; }
+.btn:disabled{ opacity:.5; cursor:default; }
+
+/* "重新开始"小按钮 */
+.restart{
+  align-self:center; margin: 4px auto;
+  background:transparent; color:var(--ink-soft); border:1.5px dashed var(--line);
+  border-radius:12px; padding:8px 16px; font-size:calc(14px * var(--scale)); font-weight:700; cursor:pointer;
+}
+
+/* ============ 底部输入区 ============ */
+footer{
+  position: sticky; bottom: 0; z-index: 20;
+  background: var(--panel); border-top: 2px solid var(--line);
+  padding: calc(10px * var(--scale)) calc(12px * var(--scale)) calc(12px * var(--scale));
+}
+.input-row{ display:flex; gap:10px; align-items:flex-end; }
+.input-row textarea{ min-width:0; }
+textarea{
+  flex:1; resize:none; height: calc(56px * var(--scale));
+  border:2.5px solid var(--line); border-radius:14px;
+  padding: calc(10px * var(--scale)) calc(12px * var(--scale));
+  font-size: calc(18px * var(--scale)); font-family:inherit; color:var(--ink);
+  background: var(--panel); line-height:1.35;
+}
+textarea:focus{ outline:none; border-color:var(--brand); }
+.send{
+  flex:0 0 auto; min-width: calc(84px * var(--scale)); height: calc(56px * var(--scale));
+  background: var(--brand); color: var(--brand-ink); border:none; border-radius:14px;
+  font-size: calc(18px * var(--scale)); font-weight:800; cursor:pointer;
+}
+.send:active{ background: var(--brand-deep); }
+.send:disabled{ opacity:.5; cursor:default; }
+.edit-hint{ font-size: calc(13px * var(--scale)); color:var(--warn-ink); font-weight:700; margin-bottom:6px; }
+.cancel-edit{ background:transparent;border:none;color:var(--ink-soft);text-decoration:underline;font-size:calc(13px*var(--scale));cursor:pointer;margin-left:8px;}
+
+/* 快捷示例 */
+.quick{ display:flex; gap:8px; overflow-x:auto; padding: 0 0 8px; }
+.quick button{
+  flex:0 0 auto; white-space:nowrap; background:var(--bg); color:var(--ink);
+  border:1.5px solid var(--line); border-radius:999px;
+  padding:8px 14px; font-size: calc(14px * var(--scale)); font-weight:700; cursor:pointer;
+}
+
+/* ============ 设置面板 ============ */
+.mask{
+  position:absolute; inset:0; background:rgba(0,0,0,.45); z-index:40;
+  display:none; align-items:flex-end;
+}
+.mask.show{ display:flex; }
+.sheet{
+  width:100%; background:var(--panel); color:var(--ink);
+  border-radius:24px 24px 0 0; padding: calc(18px * var(--scale));
+  border-top:3px solid var(--brand);
+}
+.sheet h2{ margin:0 0 14px; font-size: calc(20px * var(--scale)); }
+.set-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1.5px solid var(--line); }
+.set-row:last-child{ border-bottom:none; }
+.set-label{ font-size: calc(16px * var(--scale)); font-weight:700; }
+.stepper{ display:flex; align-items:center; gap:12px; }
+.stepper button{ width:48px;height:48px;border-radius:12px;border:2px solid var(--brand);background:var(--panel);color:var(--brand);font-size:24px;font-weight:800;cursor:pointer;}
+body.hc .stepper button{ color:#ffe600;border-color:#ffe600;}
+.seg{ display:flex; border:2px solid var(--brand); border-radius:12px; overflow:hidden; }
+.seg button{ border:none;background:var(--panel);color:var(--brand);padding:10px 14px;font-size:calc(14px*var(--scale));font-weight:800;cursor:pointer;}
+body.hc .seg button{ color:#ffe600; }
+.seg button.on{ background:var(--brand); color:var(--brand-ink); }
+body.hc .seg button.on{ background:#ffe600; color:#000; }
+.api-input{ width:100%; margin-top:8px; border:2px solid var(--line); border-radius:12px; padding:10px; font-size:calc(14px*var(--scale)); font-family:inherit; color:var(--ink); background:var(--panel); }
+.close-sheet{ width:100%; margin-top:16px; min-height:52px; border:none; border-radius:14px; background:var(--ink); color:var(--panel); font-size:calc(16px*var(--scale)); font-weight:800; cursor:pointer;}
+.tip{ font-size:calc(12px*var(--scale)); color:var(--ink-soft); margin-top:4px; }
+.integration-panel{ padding: 0 14px 8px; }
+.integration-panel summary, .restart, .quick button, .cancel-edit{ min-height:44px; }
+.integration-panel summary{ cursor:pointer; font-weight:800; display:list-item; padding:8px 0; }
+.integration-panel label{ display:block; }
+.integration-panel textarea{ width:100%; height:100px; }
+.integration-panel[hidden], [hidden]{ display:none !important; }
+.integration-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+.integration-actions .btn{ min-height:44px; }
+#serviceStatus, #voiceStatus{ color:var(--ink-soft); font-size:calc(14px * var(--scale)); margin:4px 0; }
+.voice-action{ margin-top:8px; }
+.voice-action audio{ display:block; width:100%; margin-top:6px; }
+.bubble details{ margin-top:10px; }
+.bubble p{ margin:0 0 8px; }
+a.source .s-t{ text-decoration:underline; }
+:focus-visible{ outline:3px solid var(--brand); outline-offset:2px; }
+header :focus-visible{ outline-color:var(--brand-ink); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="title-wrap">
+      <h1>AI 陪伴助手</h1>
+      <div class="subtitle">大字 · 清晰 · 一步一步帮您找答案</div>
+      <span class="mode-tag" id="modeTag">演示模式</span>
+    </div>
+    <button class="hdr-btn" id="fontBtn" aria-label="调整字号">A+</button>
+    <button class="hdr-btn" id="setBtn" aria-label="设置">设置</button>
+  </header>
+
+  <div id="messages" aria-live="polite"></div>
+
+  <details class="integration-panel" id="documentsPanel" hidden>
+    <summary>阅读资料</summary>
+    <label for="documentText">粘贴通知或资料原文</label>
+    <textarea id="documentText" placeholder="请粘贴要阅读的原文"></textarea>
+    <div class="integration-actions">
+      <button class="btn ghost" id="loadDocument">导入并摘要</button>
+      <button class="btn ghost" id="sampleDocument">试读示例</button>
+    </div>
+    <label for="documentQuestion">根据资料提问</label>
+    <div class="input-row">
+      <textarea id="documentQuestion" rows="1" placeholder="例如：几点开始？"></textarea>
+      <button class="send" id="askDocument" disabled>追问</button>
+    </div>
+    <div class="tip" id="documentStatus" role="status"></div>
+  </details>
+
+  <footer>
+    <div id="serviceStatus" role="status"></div>
+    <div class="integration-actions" id="voiceActions" hidden>
+      <button class="btn ghost" id="recordBtn">开始说话</button>
+    </div>
+    <div id="voiceStatus" role="status"></div>
+    <div id="chatRequestStatus" class="tip" role="status"></div>
+    <button class="restart" id="restartRequest" type="button" hidden>重新发起（生成新回答）</button>
+    <div class="quick" id="quick"></div>
+    <div class="input-row">
+      <textarea id="input" rows="1" aria-label="输入您想问的问题" placeholder="请在这里输入您想问的问题…"></textarea>
+      <button class="send" id="sendBtn">发送</button>
+    </div>
+  </footer>
+
+  <!-- 设置面板 -->
+  <div class="mask" id="mask">
+    <div class="sheet">
+      <h2>设置</h2>
+      <div class="set-row">
+        <div><div class="set-label">字体大小</div><div class="tip">让文字更大更好读</div></div>
+        <div class="stepper">
+          <button id="fontMinus" aria-label="缩小">−</button>
+          <span id="fontVal" style="font-weight:800;min-width:42px;text-align:center;">100%</span>
+          <button id="fontPlus" aria-label="放大">+</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">高对比度</div><div class="tip">黑白强对比，更清楚</div></div>
+        <div class="seg">
+          <button id="hcOff" class="on">关</button>
+          <button id="hcOn">开</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">运行模式</div><div class="tip" id="modeTip">演示模式：无需后端，内置样例</div></div>
+        <div class="seg">
+          <button id="modeDemo" class="on">演示</button>
+          <button id="modeLive">联机</button>
+        </div>
+      </div>
+      <div id="apiWrap" style="display:none;">
+        <div class="set-label">后端地址</div>
+        <input class="api-input" id="apiBase" type="url" aria-label="后端地址">
+        <div class="tip" id="apiTip">默认连接本机后端。麦克风需要本机地址或 HTTPS。</div>
+      </div>
+      <button class="close-sheet" id="closeSheet">完成</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   AI 陪伴助手 · Person 4 前端（手机端 · 单文件 Demo）
+   - 直接打开文件使用 Person 4 的内置演示
+   - 通过 HTTP 服务打开时默认连接 FastAPI，可在设置切换演示
+   接口契约见 docs/interfaces.md
+   ============================================================ */
+
+const $ = (s) => document.querySelector(s);
+const msgs = $('#messages');
+const input = $('#input');
+const sendBtn = $('#sendBtn');
+const draftFields = [input, $('#documentText'), $('#documentQuestion')];
+const draftKey = field => 'elder-assistant-draft:' + field.id;
+
+function readDraft(field){
+  try { return sessionStorage.getItem(draftKey(field)) || ''; } catch { return ''; }
+}
+
+function saveDraft(field, value = field.value){
+  try {
+    if(value) sessionStorage.setItem(draftKey(field), value);
+    else sessionStorage.removeItem(draftKey(field));
+  } catch { /* The page also works when browser storage is disabled or full. */ }
+}
+
+draftFields.forEach(field => field.addEventListener('input', () => saveDraft(field)));
+const DEFAULT_API_BASE = 'http://127.0.0.1:8000';
+const DEFAULT_REQUEST_TIMEOUT_MS = 45000;
+const DEFAULT_CHAT_KEY_TTL_MS = 300000;
+const pendingChatKey = 'elder-assistant-pending-chat';
+const restartRequestBtn = $('#restartRequest');
+const requestStatus = $('#chatRequestStatus');
+const CHAT = '/api/v1/chat';
+const CONFIRM = '/api/v1/confirm';
+const SPEECH = '/api/v1/speech';
+const DOCUMENTS = '/api/v1/documents';
+const DOCUMENT_CHAT = '/api/v1/document-chat';
+const documentState = {active: null, sessionId: null};
+
+const state = {
+  mode: 'demo',                 // 'demo' | 'live'
+  apiBase: DEFAULT_API_BASE,
+  chatTimeoutMs: DEFAULT_REQUEST_TIMEOUT_MS,
+  chatKeyTtlMs: DEFAULT_CHAT_KEY_TTL_MS,
+  pendingChat: null,
+  displayedRequestKey: null,
+  servicesCheck: 0,
+  speech: null,
+  recording: null,
+  startingRecording: false,
+  playback: null,
+  scale: 1,
+  sessionId: null,
+  confirmationId: null,
+  pendingQuery: '',             // 待确认的候选问题（用于“改一下”预填）
+  editMode: false,              // 是否处于“修改问题”状态
+  busy: false,
+  demoStep: 0,
+};
+
+/* ---------- 工具 ---------- */
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(text !== undefined) n.textContent = text;   // 用 textContent 防注入
+  return n;
+}
+function revealMessage(row){
+  requestAnimationFrame(() => {
+    if(!row.isConnected) return;
+    const visibleTop = document.querySelector('header').getBoundingClientRect().bottom + 8;
+    const visibleBottom = document.querySelector('footer').getBoundingClientRect().top - 8;
+    const bounds = row.getBoundingClientRect();
+    if(bounds.bottom > visibleBottom && bounds.top > visibleTop){
+      window.scrollBy(0, Math.min(bounds.bottom - visibleBottom, bounds.top - visibleTop));
+    }
+  });
+}
+function isHttpUrl(u){
+  try{ const x = new URL(u); return ['http:', 'https:'].includes(x.protocol) && !x.username && !x.password; }catch(e){ return false; }
+}
+function uid(){
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const r=Math.random()*16|0, v=c==='x'?r:(r&0x3|0x8); return v.toString(16);
+  });
+}
+
+/* ---------- 渲染：聊天气泡 ---------- */
+function addBubble(role, opt){
+  const row = el('div','row '+(role==='user'?'user':'bot'));
+  if(role==='bot'){
+    const av = el('div','avatar','✦');
+    row.appendChild(av);
+  }
+  const bubble = el('div','bubble');
+
+  if(role==='user'){
+    bubble.appendChild(el('div','who','我'));
+    bubble.appendChild(el('div','',opt.text));
+  } else {
+    // Mock 标签
+    if(opt.isMock) bubble.appendChild(el('div','mock-tag','含模拟回答或资料'));
+    bubble.appendChild(el('div','',opt.message));
+
+    // 警告 / 风险
+    (opt.warnings||[]).forEach(w=>{
+      const risk = /高风险|就医|用药|诊断|专业/.test(w);
+      bubble.appendChild(el('div','note '+(risk?'risk':'warn'), (risk?'⚠ 安全提醒：':'提示：')+w));
+    });
+
+    // 来源
+    if(opt.sources && opt.sources.length){
+      const box = el('div','sources');
+      box.appendChild(el('div','src-title-label','可参考的来源：'));
+      opt.sources.forEach((s, index)=>{
+        let node;
+        if(s.url && isHttpUrl(s.url)){
+          node = el('a','source');
+          node.href = s.url; node.target='_blank'; node.rel='noopener noreferrer';
+        }else{
+          node = el('div','source');
+        }
+        node.appendChild(el('div','s-t', '来源 '+(index+1)+'：'+(s.title||'（无标题）')));
+        node.appendChild(el('div','s-n', s.source_name || '来源未注明'));
+        node.appendChild(el('div','s-s', s.snippet||''));
+        box.appendChild(node);
+      });
+      bubble.appendChild(box);
+    }
+
+    // 追问操作
+    if(opt.ask){
+      const acts = el('div','ask-actions');
+      const yes = el('button','btn primary','是的，继续');
+      const edit = el('button','btn ghost','改一下');
+      const confirmationId = state.confirmationId;
+      yes.onclick = ()=>{ if(confirmationId === state.confirmationId) doConfirm(); };
+      edit.onclick = ()=>{ if(confirmationId === state.confirmationId && !state.busy) startEdit(); };
+      acts.appendChild(yes); acts.appendChild(edit);
+      bubble.appendChild(acts);
+    }
+    if(opt.speak && state.speech?.tts_enabled) addReadAloud(bubble, opt.message);
+  }
+  row.appendChild(bubble);
+  msgs.appendChild(row);
+  if(role === 'bot') revealMessage(row);
+  return bubble;
+}
+
+function addSystemRestart(){
+  const b = el('button','restart','↻ 重新开始一段新对话');
+  b.onclick = () => { if(!state.busy && !state.recording && !state.startingRecording) resetChat(); };
+  msgs.appendChild(b);
+}
+
+function readPendingChat(){
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(pendingChatKey));
+    if(saved?.key && typeof saved.text === 'string' && Number.isFinite(saved.expiresAt) && isHttpUrl(saved.apiBase)){
+      const url = new URL(saved.apiBase);
+      if(!url.search && !url.hash) return saved;
+    }
+  } catch { /* A legacy draft can still be edited without a saved request. */ }
+  return null;
+}
+
+function savePendingChat(pending){
+  state.pendingChat = pending;
+  try {
+    if(pending) sessionStorage.setItem(pendingChatKey, JSON.stringify(pending));
+    else sessionStorage.removeItem(pendingChatKey);
+  } catch { /* Keep the current tab usable when storage is unavailable. */ }
+}
+
+function getChatRequest(text, restart){
+  const pending = state.pendingChat;
+  if(pending && !restart){
+    if(pending.text !== text){
+      requestStatus.textContent = '原请求的内容已更改。请恢复原问题查看结果，或点击“重新发起”。';
+      return null;
+    }
+    if(Date.now() >= pending.expiresAt){
+      requestStatus.textContent = '原请求的结果已超过保留期限，暂时无法确认。请明确选择是否重新发起。';
+      return null;
+    }
+    return pending;
+  }
+  const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+  const request = {key, text, sessionId:state.sessionId, apiBase:state.apiBase,
+    expiresAt:Date.now() + state.chatKeyTtlMs};
+  savePendingChat(request);
+  return request;
+}
+
+function setBusy(v){
+  state.busy = v;
+  const blocked = v || !!state.recording || state.startingRecording;
+  sendBtn.disabled = blocked;
+  input.disabled = blocked;
+  sendBtn.textContent = v ? '请稍候' : (state.editMode ? '提交修改' : (state.pendingChat ? '查看原请求结果' : '发送'));
+  restartRequestBtn.hidden = state.mode !== 'live' || !state.pendingChat || blocked;
+  for(const control of document.querySelectorAll('#apiBase, #modeDemo, #modeLive, .ask-actions button, .quick button, #documentText, #documentQuestion, #loadDocument, #sampleDocument, .document-action')){
+    control.disabled = blocked;
+  }
+  $('#askDocument').disabled = blocked || !documentState.active;
+  $('#recordBtn').disabled = v || state.startingRecording;
+}
+
+/* ---------- 会话重置 ---------- */
+function resetChat({restoreDrafts = false} = {}){
+  clearPlayback();
+  documentState.active = documentState.sessionId = null;
+  $('#documentStatus').textContent = '';
+  $('#voiceStatus').textContent = '';
+  draftFields.forEach(field => {
+    field.value = restoreDrafts ? readDraft(field) : '';
+    if(!restoreDrafts) saveDraft(field, '');
+  });
+  if(restoreDrafts && state.mode === 'live') {
+    state.pendingChat = readPendingChat();
+    if(state.pendingChat && !input.value) input.value = state.pendingChat.text;
+  } else {
+    savePendingChat(null);
+  }
+  state.displayedRequestKey = null;
+  requestStatus.textContent = state.pendingChat ? '原请求的结果尚未确认。可查看原请求结果，或明确重新发起。' : '';
+  if($('#documentText').value || $('#documentQuestion').value) $('#documentsPanel').open = true;
+  state.sessionId = null;
+  state.confirmationId = null;
+  state.pendingQuery = '';
+  state.editMode = false;
+  state.demoStep = 0;
+  updateEditHint();
+  msgs.innerHTML='';
+  addBubble('bot',{
+    message:'您好！我是 AI 陪伴助手。\n\n您可以问我日常问题，比如怎么调大手机字体、社区有什么活动。我会尽量用简单的话回答，并给您看可以核对的来源。',
+    isMock: state.mode==='demo',
+  });
+  buildQuick();
+  setBusy(false);
+}
+
+/* ---------- 快捷示例 ---------- */
+function buildQuick(){
+  const quick = $('#quick'); quick.innerHTML='';
+  const samples = state.mode==='demo'
+    ? ['手机字体怎么调大','社区有什么活动','吃药的问题','随便问一句']
+    : ['手机字体怎么调大','养老金领取资格怎么认证'];
+  samples.forEach(t=>{
+    const b=el('button','',t);
+    b.onclick=()=>{ if(state.busy)return; input.value=t; send(); };
+    quick.appendChild(b);
+  });
+}
+
+/* ---------- 修改问题 ---------- */
+function startEdit(){
+  state.editMode = true;
+  $('#voiceStatus').textContent = '';
+  input.value = state.pendingQuery || '';
+  saveDraft(input);
+  updateEditHint();
+  input.focus();
+}
+function updateEditHint(){
+  let old = $('#editHintWrap'); if(old) old.remove();
+  if(state.editMode){
+    const w = el('div','edit-hint');
+    w.id='editHintWrap';
+    w.appendChild(document.createTextNode('正在修改您的问题（改好后点“提交修改”）'));
+    const c = el('button','cancel-edit','取消');
+    c.onclick=()=>{ if(state.busy || state.recording) return; state.editMode=false; input.value=''; saveDraft(input); updateEditHint(); };
+    w.appendChild(c);
+    $('#quick').before(w);
+    sendBtn.textContent='提交修改';
+  }else{
+    sendBtn.textContent='发送';
+  }
+}
+
+/* ============================================================
+   演示模式：内置应答脚本（覆盖 P0 全部 UI 状态）
+   ============================================================ */
+function demoChat(text){
+  return new Promise(res=>{
+    setTimeout(()=>{
+      state.sessionId = state.sessionId || uid();
+      const t = text.trim();
+
+      // 高风险
+      if(/药|医院|看病|打针| diagnose|诊断|病/.test(t)){
+        return res({status:'answered', message:'关于用药和治疗，我不能替医生做决定。请一定去医院咨询医生或药师，按专业人员的建议来。\n\n我可以帮您做的是：教您怎么挂号、怎么看懂药品说明书上的大字提示。', intent:{category:'high_risk'}, sources:[{title:'就医与用药安全提示（人工演示）',source_name:'演示样例',snippet:'用药请遵医嘱，问题请咨询医生或药师。',url:null,is_mock:true}], warnings:['这是高风险问题，回答仅作提示，不构成医疗建议。'], is_mock:true});
+      }
+      // 错误/超时
+      if(/超时|失败|出错|错误/.test(t)){
+        return res({__error:{code:'KNOWLEDGE_TIMEOUT',message:'资料查询超时，请稍后再试一次。',retryable:true}});
+      }
+      // 无结果
+      if(/没有|找不到|不知道的|查不到/.test(t)){
+        return res({status:'answered', message:'这次没有找到可以核对的资料，所以我不会随便编一个答案给您。', intent:{category:'information'}, sources:[], warnings:['没有找到相关资料；这是演示，不代表实时检索结果。'], is_mock:true});
+      }
+      // 无上下文的指代
+      if(/那个|昨天|它|之前|刚才/.test(t) && !state.pendingQuery){
+        state.confirmationId = uid();
+        return res({status:'needs_clarification', message:'您说的“'+t+'”我不太确定指哪件事。能再具体一点吗？比如“社区活动通知”或“怎么调大字体”。', intent:{category:'unclear'}, confirmation_id:state.confirmationId, can_confirm:false, sources:[], warnings:['演示数据'], is_mock:true});
+      }
+      // 明确场景 → 直接回答带来源
+      if(/字体|字大|看清/.test(t)){
+        return res({status:'answered', message:'调大手机字体，一般这样做：\n1. 打开“设置”\n2. 找到“显示”或“显示与亮度”\n3. 点“字体大小”，调到您看着舒服的位置。\n\n不同手机名字可能不一样，找不到的话可以告诉我您用的是什么手机。', intent:{category:'knowledge'}, sources:[{title:'手机字体设置方法（人工演示）',source_name:'演示样例（非实时检索）',snippet:'设置 → 显示 → 字体大小，按需要调大。',url:null,is_mock:true}], warnings:['来源为人工演示样例，非实时查询结果。'], is_mock:true});
+      }
+      if(/社区|活动|通知/.test(t)){
+        return res({status:'answered', message:'关于社区活动通知，我这次演示用的是人工样例：本周三下午在社区活动室有健康讲座。\n\n实际时间安排请以社区公告为准。', intent:{category:'information'}, sources:[{title:'社区活动通知（人工演示）',source_name:'演示样例（非实时检索）',snippet:'周三下午健康讲座，具体以社区公告为准。',url:null,is_mock:true}], warnings:['来源为人工演示样例，非实时查询结果。'], is_mock:true});
+      }
+      // 默认：先追问确认，演示“是的/改一下”
+      state.pendingQuery = t;
+      state.confirmationId = uid();
+      return res({status:'needs_clarification', message:'您是想了解“'+t+'”这件事吗？如果是，请点“是的，继续”；如果想改，请点“改一下”。', intent:{category:'unclear',needs_confirmation:true,query:t}, confirmation_id:state.confirmationId, can_confirm:true, sources:[], warnings:['演示数据'], is_mock:true});
+    },700);
+  });
+}
+
+function demoConfirm(confirmed, corrected){
+  return new Promise(res=>{
+    setTimeout(()=>{
+      const q = confirmed ? state.pendingQuery : (corrected || state.pendingQuery);
+      if(!confirmed && !corrected){
+        state.confirmationId = uid();
+        return res({status:'needs_clarification', message:'好的，那请您把想问的事情再说清楚一点。', intent:{category:'unclear'}, confirmation_id:state.confirmationId, can_confirm:false, sources:[], warnings:['演示数据'], is_mock:true});
+      }
+      return res({status:'answered', message:'好的，我已经按“'+q+'”帮您整理好了。\n\n这是一个演示回答。真实使用时，这里会显示用通俗语言写好的答案，并附上可以点开核对的来源。', intent:{category:'knowledge'}, sources:[{title:'相关说明（人工演示）',source_name:'演示样例（非实时检索）',snippet:'此处展示可核对的来源摘要。',url:null,is_mock:true}], warnings:['来源为人工演示样例，非实时查询结果。'], is_mock:true});
+    },700);
+  });
+}
+
+/* ============================================================
+   真实模式：对接后端
+   ============================================================ */
+class RequestError extends Error {
+  constructor(detail, fallback){
+    super(detail?.message || fallback);
+    this.code = detail?.code;
+    this.retryable = detail?.retryable;
+  }
+}
+
+async function apiRequest(path, {body, form, binary = false, idempotencyKey} = {}){
+  let timeout = (path === CHAT || path === CONFIRM) ? state.chatTimeoutMs : DEFAULT_REQUEST_TIMEOUT_MS;
+  if(path.startsWith(SPEECH + '/') && Number.isInteger(state.speech?.request_timeout_ms)){
+    timeout = Math.max(timeout, state.speech.request_timeout_ms + 5000);
+  }
+  const signal = AbortSignal.timeout(timeout);
+  let response, data;
+  try {
+    const options = {cache:'no-store', signal};
+    if(body !== undefined || form){
+      options.method = 'POST';
+      options.body = form || JSON.stringify(body);
+      if(!form) options.headers = {'Content-Type':'application/json'};
+      if(idempotencyKey) options.headers['Idempotency-Key'] = idempotencyKey;
+    }
+    response = await fetch(state.apiBase + path, options);
+    if(binary && response.ok){
+      if(!['audio/wav','audio/mpeg'].includes(response.headers.get('Content-Type')?.split(';')[0])){
+        throw new RequestError(null, '暂时无法播放这段音频。');
+      }
+      return {blob:await response.blob(), isMock:response.headers.get('X-Speech-Is-Mock') === 'true'};
+    }
+    data = await response.json();
+  } catch(error) {
+    if(error instanceof RequestError) throw error;
+    if(signal.aborted) throw new RequestError({retryable:true}, '请求超时，请稍后再试。');
+    if(error instanceof SyntaxError) throw new RequestError({retryable:true}, '服务返回了无法读取的内容。');
+    throw new RequestError({retryable:true}, '连不上服务，请检查连接后再试。');
+  }
+  if(!response.ok || data?.error || !data){
+    throw new RequestError(data?.error, '服务暂时不可用，请稍后再试。');
+  }
+  return data;
+}
+
+function liveChat(request){
+  return apiRequest(CHAT, {body: {text:request.text, session_id:request.sessionId}, idempotencyKey:request.key});
+}
+function liveConfirm(confirmed, corrected){
+  const body = {session_id:state.sessionId, confirmation_id:state.confirmationId, confirmed};
+  if(corrected) body.corrected_text = corrected;
+  return apiRequest(CONFIRM, {body});
+}
+
+function showError(error, keyedChat = false){
+  addBubble('bot',{message:error.message + (error.retryable && !keyedChat ? '\n\n您可以再试一次。' : '')});
+  if(error.code === 'SESSION_NOT_FOUND'){
+    state.sessionId = null;
+    state.confirmationId = null;
+    addSystemRestart();
+  } else if(['STALE_CONFIRMATION', 'NO_PENDING_CONFIRMATION'].includes(error.code)){
+    state.confirmationId = null;
+  }
+  if(!state.confirmationId){
+    state.editMode = false;
+    updateEditHint();
+    msgs.querySelector('.ask-actions')?.remove();
+  }
+}
+
+function handleResponse(data){
+  if(data.__error) throw new RequestError(data.__error);
+  if(!['answered', 'needs_clarification'].includes(data.status)
+      || typeof data.message !== 'string' || !data.message.trim()){
+    throw new RequestError({retryable:true}, '服务返回了不完整的回答。');
+  }
+  state.sessionId = data.session_id || state.sessionId;
+  msgs.querySelector('.ask-actions')?.remove();
+  state.confirmationId = data.status === 'needs_clarification' ? (data.confirmation_id || null) : null;
+  state.pendingQuery = data.intent?.query || '';
+  addBubble('bot',{
+    message:data.message,
+    isMock:data.is_mock,
+    warnings:data.warnings,
+    sources:data.sources,
+    ask:!!(state.confirmationId && data.can_confirm),
+    speak:state.mode === 'live' && data.status === 'answered'
+  });
+  if(data.status === 'answered') addSystemRestart();
+}
+
+async function send({restart = false} = {}){
+  if(state.busy || state.recording || state.startingRecording) return;
+  const draft = input.value;
+  const text = draft.trim();
+  if(!text){ input.focus(); return; }
+  if(Array.from(text).length > 2000){
+    $('#voiceStatus').textContent = '问题最多 2000 字，请分段发送。';
+    input.focus();
+    return;
+  }
+  const editing = state.editMode && !!state.confirmationId;
+  const keyedChat = state.mode === 'live' && !editing;
+  const request = keyedChat ? getChatRequest(text, restart) : null;
+  if(keyedChat && !request) return;
+  $('#voiceStatus').textContent = '';
+  requestStatus.textContent = '';
+  saveDraft(input, draft);
+  input.value = '';
+  if(!request || state.displayedRequestKey !== request.key){
+    addBubble('user',{text});
+    if(request) state.displayedRequestKey = request.key;
+  }
+  setBusy(true);
+  try {
+    if(editing){
+      handleResponse(await (state.mode==='demo' ? demoConfirm(false, text) : liveConfirm(false, text)));
+    }else{
+      handleResponse(await (state.mode==='demo' ? demoChat(text) : liveChat(request)));
+      if(request) savePendingChat(null);
+    }
+    state.editMode = false;
+    saveDraft(input, '');
+  } catch(error) {
+    input.value = draft;
+    showError(error, keyedChat);
+    if(keyedChat){
+      requestStatus.textContent = error.code === 'IDEMPOTENCY_IN_PROGRESS'
+        ? '原请求仍在处理中，稍后可查看原请求结果。'
+        : '原请求的结果尚未确认。可查看原请求结果，或明确重新发起。';
+    }
+  } finally {
+    updateEditHint();
+    setBusy(false);
+    input.focus({preventScroll:true});
+  }
+}
+
+async function doConfirm(){
+  if(state.busy || state.recording || !state.confirmationId) return;
+  setBusy(true);
+  try {
+    handleResponse(await (state.mode==='demo' ? demoConfirm(true, null) : liveConfirm(true)));
+    state.editMode = false;
+    updateEditHint();
+  } catch(error) {
+    showError(error);
+  } finally {
+    setBusy(false);
+  }
+}
+
+/* ---------- 事件绑定 ---------- */
+sendBtn.onclick = () => send();
+restartRequestBtn.onclick = () => send({restart:true});
+input.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); }
+});
+
+// 字号
+function applyScale(){
+  document.documentElement.style.setProperty('--scale', state.scale);
+  $('#fontVal').textContent = Math.round(state.scale*100)+'%';
+  $('#fontBtn').textContent = 'A'+(state.scale>=1.4?'−':'+');
+}
+$('#fontBtn').onclick = ()=>{
+  state.scale = state.scale>=1.4 ? 1 : Math.min(1.4, +(state.scale+0.2).toFixed(1));
+  applyScale();
+};
+$('#fontPlus').onclick = ()=>{ state.scale=Math.min(1.6,+(state.scale+0.1).toFixed(1)); applyScale(); };
+$('#fontMinus').onclick = ()=>{ state.scale=Math.max(0.9,+(state.scale-0.1).toFixed(1)); applyScale(); };
+
+// 高对比度
+function setHC(on){
+  document.body.classList.toggle('hc', on);
+  $('#hcOn').classList.toggle('on',on);
+  $('#hcOff').classList.toggle('on',!on);
+}
+$('#hcOn').onclick=()=>setHC(true);
+$('#hcOff').onclick=()=>setHC(false);
+
+// 模式
+async function checkServices(){
+  const check = ++state.servicesCheck;
+  const modeTag = $('#modeTag');
+  const status = $('#serviceStatus');
+  state.speech = null;
+  state.chatTimeoutMs = DEFAULT_REQUEST_TIMEOUT_MS;
+  state.chatKeyTtlMs = DEFAULT_CHAT_KEY_TTL_MS;
+  $('#voiceActions').hidden = true;
+  if(state.mode !== 'live'){
+    status.textContent = '';
+    return;
+  }
+  modeTag.textContent = '正在连接';
+  status.textContent = '';
+  const [health, speech] = await Promise.allSettled([
+    apiRequest('/health'), apiRequest(SPEECH + '/capabilities')
+  ]);
+  if(check !== state.servicesCheck) return;
+  if(health.status !== 'fulfilled' || health.value.status !== 'ok'){
+    modeTag.textContent = '未连接';
+    status.textContent = '连不上后端。请检查服务和设置中的后端地址，或使用内置演示。';
+    return;
+  }
+  modeTag.textContent = health.value.llm_mode === 'mock' ? '联机 · 模拟模型' : '联机';
+  const chatTimeout = health.value.chat_frontend_timeout_ms;
+  const keyTtl = health.value.chat_idempotency_ttl_ms;
+  if(Number.isInteger(chatTimeout) && chatTimeout > 0) state.chatTimeoutMs = chatTimeout;
+  if(Number.isInteger(keyTtl) && keyTtl > 0) state.chatKeyTtlMs = keyTtl;
+  state.speech = speech.status === 'fulfilled' ? speech.value : null;
+  const recordingSupported = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+  const formats = state.speech?.accepted_media_types || [];
+  const compatibleRecording = recordingSupported && supportedRecordingType(formats);
+  const canRecord = state.speech?.asr_enabled && compatibleRecording;
+  $('#voiceActions').hidden = !canRecord;
+  if(state.speech?.configuration_error){
+    status.textContent = state.speech.configuration_error.message;
+  }else if(!canRecord && !state.speech?.tts_enabled){
+    status.textContent = '当前无法录音或朗读，请用文字输入。';
+  }else if(!canRecord){
+    status.textContent = '当前无法录音，请用文字输入。';
+  }else if(!state.speech?.tts_enabled){
+    status.textContent = '当前无法朗读，请阅读文字回答。';
+  }
+}
+
+function setMode(mode, {force = false, restoreDrafts = false} = {}){
+  if(!force && (state.mode === mode || state.busy || state.recording || state.startingRecording)) return;
+  state.mode = mode;
+  $('#modeDemo').classList.toggle('on',mode==='demo');
+  $('#modeLive').classList.toggle('on',mode==='live');
+  $('#modeTag').textContent = mode==='demo' ? '内置演示' : '正在连接';
+  $('#apiWrap').style.display = mode==='live' ? 'block' : 'none';
+  $('#modeTip').textContent = mode==='demo' ? '内置样例可离线体验' : '连接后端，状态栏显示模型模式';
+  $('#documentsPanel').hidden = mode !== 'live';
+  resetChat({restoreDrafts});
+  checkServices();
+}
+$('#modeDemo').onclick=()=>setMode('demo');
+$('#modeLive').onclick=()=>setMode('live');
+$('#apiBase').addEventListener('change', e => {
+  const url = e.target.value.trim().replace(/\/+$/, '') || DEFAULT_API_BASE;
+  if(!isHttpUrl(url) || new URL(url).search || new URL(url).hash){
+    $('#apiTip').textContent = '请输入有效的 HTTP 或 HTTPS 后端地址。';
+    e.target.value = state.apiBase;
+    return;
+  }
+  e.target.value = url;
+  $('#apiTip').textContent = '默认连接本机后端。麦克风需要本机地址或 HTTPS。';
+  if(url !== state.apiBase){
+    state.apiBase = url;
+    setMode('live', {force:true});
+  }
+});
+
+// 录音先转写到输入框，发送仍由用户操作。
+const recordBtn = $('#recordBtn');
+const voiceStatus = $('#voiceStatus');
+
+function supportedRecordingType(accepted){
+  const types = ['audio/webm;codecs=opus', ...accepted];
+  return types.find(type => accepted.includes(type.split(';')[0]) && MediaRecorder.isTypeSupported(type));
+}
+
+async function transcribe(blob){
+  if(!blob.size){
+    voiceStatus.textContent = '没有录到声音，请再试一次或使用文字。';
+    return;
+  }
+  if(blob.size > state.speech.max_audio_bytes){
+    voiceStatus.textContent = '录音太长，请分段重录或使用文字。';
+    return;
+  }
+  setBusy(true);
+  voiceStatus.textContent = '正在把录音转成文字…';
+  try {
+    const extensions = {'audio/webm':'webm', 'audio/wav':'wav', 'audio/mpeg':'mp3'};
+    const type = blob.type.split(';')[0];
+    const form = new FormData();
+    form.append('audio', blob, 'recording.' + extensions[type]);
+    form.append('media_type', type);
+    const data = await apiRequest(SPEECH + '/transcribe', {form});
+    if(!data.text) throw new RequestError(null, '这次没有听清，请再录一次。');
+    input.value = data.text;
+    saveDraft(input);
+    voiceStatus.textContent = (data.is_mock ? '模拟转写。' : '') + '请核对或修改这段文字，再点发送。';
+  } catch(error) {
+    voiceStatus.textContent = error.message + ' 您也可以用文字输入。';
+  } finally {
+    setBusy(false);
+    input.focus();
+  }
+}
+
+recordBtn.onclick = async () => {
+  if(state.busy || state.startingRecording) return;
+  if(state.recording){
+    if(state.recording.state === 'recording'){
+      recordBtn.disabled = true;
+      state.recording.stop();
+    }
+    return;
+  }
+  if(input.value.trim()){
+    voiceStatus.textContent = '输入框里还有文字，请先发送或清空，再开始录音。';
+    input.focus();
+    return;
+  }
+  state.startingRecording = true;
+  setBusy(false);
+  let stream;
+  try {
+    const accepted = state.speech.accepted_media_types;
+    const mimeType = supportedRecordingType(accepted);
+    if(!mimeType) throw new Error('Unsupported recording format');
+    stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const recorder = new MediaRecorder(stream, {mimeType});
+    const chunks = [];
+    let failed = false;
+    const maxTime = setTimeout(() => {
+      if(recorder.state === 'recording') recorder.stop();
+    }, (state.speech.max_recording_seconds || 60) * 1000);
+    const release = () => {
+      clearTimeout(maxTime);
+      stream.getTracks().forEach(track => track.stop());
+      state.recording = null;
+      recordBtn.textContent = '开始说话';
+    };
+    recorder.ondataavailable = event => { if(event.data.size) chunks.push(event.data); };
+    recorder.onerror = () => {
+      failed = true;
+      release();
+      voiceStatus.textContent = '录音中断，请再试一次或使用文字。';
+      setBusy(false);
+    };
+    recorder.onstop = () => {
+      if(failed) return;
+      release();
+      setBusy(false);
+      transcribe(new Blob(chunks, {type:recorder.mimeType}));
+    };
+    recorder.start();
+    state.recording = recorder;
+    recordBtn.textContent = '结束录音';
+    voiceStatus.textContent = '正在录音，说完请点“结束录音”。';
+  } catch {
+    stream?.getTracks().forEach(track => track.stop());
+    voiceStatus.textContent = '无法开始录音，请检查麦克风权限，或继续用文字。';
+  } finally {
+    state.startingRecording = false;
+    setBusy(false);
+  }
+};
+
+function clearPlayback(){
+  if(!state.playback) return;
+  const {audio, url} = state.playback;
+  audio.pause();
+  audio.remove();
+  URL.revokeObjectURL(url);
+  state.playback = null;
+}
+
+function addReadAloud(bubble, text){
+  const wrapper = el('div','voice-action');
+  const button = el('button','btn ghost','朗读这条回答');
+  const status = el('div','tip');
+  status.setAttribute('role', 'status');
+  button.onclick = async () => {
+    if(state.busy || state.recording || state.startingRecording) return;
+    if(Array.from(text).length > 2000){
+      status.textContent = '这条回答太长，当前可以阅读文字。';
+      return;
+    }
+    setBusy(true);
+    button.disabled = true;
+    clearPlayback();
+    status.textContent = '正在准备朗读…';
+    try {
+      const result = await apiRequest(SPEECH + '/synthesize', {body:{text, speed:1}, binary:true});
+      const audio = el('audio');
+      const url = URL.createObjectURL(result.blob);
+      audio.controls = true;
+      audio.src = url;
+      audio.onerror = () => { status.textContent = '音频无法播放，请阅读上面的文字。'; };
+      wrapper.appendChild(audio);
+      state.playback = {audio, url};
+      status.textContent = result.isMock ? '模拟音频' : '朗读已准备好。';
+      audio.play().catch(() => {
+        if(state.playback?.audio === audio) status.textContent += ' 请按播放键。';
+      });
+    } catch(error) {
+      status.textContent = error.message + ' 您仍可阅读上面的文字。';
+    } finally {
+      button.disabled = false;
+      setBusy(false);
+    }
+  };
+  wrapper.append(button, status);
+  bubble.appendChild(wrapper);
+}
+
+// 资料会话使用后端返回的快照和完整版本引用。
+const documentStatus = $('#documentStatus');
+function documentSource(item){
+  const source = item.source;
+  const names = {user_provided:'您粘贴的资料', mock:'模拟通知', retrieved:'检索资料'};
+  const verification = {unverified:'未经核验', verified:'已核验', failed:'核验失败', mock_only:'演示'};
+  const completeness = {full:'全文', excerpt:'节选', unknown:'完整性未知'};
+  return {title:item.title, url:source.url, source_name: names[source.origin] + ' · ' + verification[source.verification.status],
+    snippet:[source.publisher, completeness[item.completeness]].filter(Boolean).join(' · ')};
+}
+
+function showDocumentResult(result, target){
+  const parts = [...result.plain_summary, ...result.answer];
+  const bubble = addBubble('bot', {
+    message:[result.message, ...parts.map(item => (item.kind === 'explanation' ? '解释：' : '') + item.text)].join('\n\n'),
+    warnings:result.issues.map(issue => issue.message),
+    sources:result.sources.map(documentSource)
+  });
+  const provenance = result.provenance;
+  if(provenance.llm_mode === 'mock') bubble.prepend(el('div','mock-tag','模拟理解'));
+  if(provenance.contains_mock_documents) bubble.prepend(el('div','mock-tag','模拟资料'));
+  if(result.action_items.length){
+    const actions = el('details');
+    actions.append(el('summary','','可以做什么'));
+    for(const action of result.action_items) actions.append(el('p','',action.text));
+    bubble.append(actions);
+  }
+  if(result.evidence.length){
+    const evidence = el('details');
+    evidence.append(el('summary','','答案依据'));
+    for(const item of result.evidence){
+      const source = result.sources.find(doc => doc.document_ref.document_id === item.document_ref.document_id);
+      evidence.append(el('p','',(source ? source.title + '：' : '') + item.quote));
+    }
+    bubble.append(evidence);
+  }
+  const button = el('button','btn ghost document-action','查看资料原文');
+  button.onclick = () => runDocument(async () => {
+    const path = '/api/v1/document-snapshots/' + encodeURIComponent(target.snapshot_id)
+      + '?session_id=' + encodeURIComponent(target.session_id);
+    const snapshot = await apiRequest(path);
+    const original = addBubble('bot',{message:'资料原文', isMock:snapshot.documents.some(doc => doc.source.is_mock)});
+    for(const doc of snapshot.documents){
+      const details = el('details');
+      details.open = snapshot.documents.length === 1;
+      details.append(el('summary','',doc.title),el('p','',doc.raw_text));
+      original.append(details);
+    }
+    documentStatus.textContent = '已打开资料原文。';
+  });
+  bubble.append(button);
+}
+
+async function runDocument(operation){
+  if(state.busy || state.recording || state.startingRecording) return;
+  setBusy(true);
+  documentStatus.textContent = '正在处理资料…';
+  try {
+    await operation();
+  } catch(error) {
+    if(['SESSION_NOT_FOUND','DOCUMENT_SNAPSHOT_NOT_FOUND'].includes(error.code)){
+      documentState.active = documentState.sessionId = null;
+    }
+    documentStatus.textContent = error.message;
+    addBubble('bot', {message:error.message});
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function askDocument(target, operation, question){
+  const response = await apiRequest(DOCUMENT_CHAT, {body:{
+    session_id:target.session_id, snapshot_id:target.snapshot_id,
+    selected_documents:target.documents.map(doc => doc.document_ref), operation, question
+  }});
+  showDocumentResult(response.result, target);
+  documentStatus.textContent = response.result.message;
+}
+
+async function loadDocument(body){
+  await runDocument(async () => {
+    const data = await apiRequest(DOCUMENTS, {body:{...body, session_id:documentState.sessionId}});
+    documentState.sessionId = data.session_id;
+    if(data.failures.length || !data.snapshot_id){
+      addBubble('bot',{message:data.message, warnings:data.failures.map(item => item.error.message)});
+    }
+    if(!data.snapshot_id){
+      documentStatus.textContent = data.message;
+      return;
+    }
+    documentState.active = data;
+    await askDocument(data, 'summarize', null);
+    if(body.mode === 'provided_text') saveDraft($('#documentText'), '');
+  });
+}
+
+$('#loadDocument').onclick = () => {
+  const text = $('#documentText').value;
+  if(!text.trim() || Array.from(text).length > 12000){
+    documentStatus.textContent = '请粘贴一段原文，每份资料最多 12000 字。';
+    $('#documentText').focus();
+    return;
+  }
+  loadDocument({mode:'provided_text', documents:[{text}]});
+};
+$('#sampleDocument').onclick = () => loadDocument({mode:'search', query:'模拟社区阅读会', limit:1});
+$('#askDocument').onclick = () => {
+  const field = $('#documentQuestion');
+  const question = field.value.trim();
+  if(!question || !documentState.active) return;
+  if(Array.from(question).length > 2000){
+    documentStatus.textContent = '资料问题最多 2000 字，请分段询问。';
+    field.focus();
+    return;
+  }
+  runDocument(async () => {
+    addBubble('user',{text:question});
+    await askDocument(documentState.active, 'ask', question);
+    field.value = '';
+    saveDraft(field);
+  });
+};
+
+// 设置面板
+$('#setBtn').onclick=()=>$('#mask').classList.add('show');
+$('#closeSheet').onclick=()=>$('#mask').classList.remove('show');
+$('#mask').addEventListener('click',e=>{ if(e.target===$('#mask')) $('#mask').classList.remove('show'); });
+
+// 启动
+applyScale();
+const resumedRequest = readPendingChat();
+if(location.protocol !== 'file:' && resumedRequest) state.apiBase = resumedRequest.apiBase;
+$('#apiBase').value = state.apiBase;
+setMode(location.protocol === 'file:' ? 'demo' : 'live', {force:true, restoreDrafts:true});
+</script>
+</body>
+</html>

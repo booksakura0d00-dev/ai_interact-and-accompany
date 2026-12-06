@@ -1,0 +1,213 @@
+{
+  "note": "全部为合成检索测试数据，仅供 MockTransport。含高相关、部分相关、无关及空结果夹具。",
+  "cases": [
+    {
+      "id": "font",
+      "query": "老年人如何开启手机字体放大？",
+      "high": {
+        "Title": "手机字体放大操作步骤",
+        "ContentText": "打开手机的显示设置，选择字体大小并拖动滑块。",
+        "ContentID": "11",
+        "AuthorName": "测试作者甲",
+        "Url": "https://www.zhihu.com/question/9100/answer/100?utm_medium=openapi_platform"
+      },
+      "partial": {
+        "Title": "手机文字大小怎么设置",
+        "ContentText": "不同手机的文字大小呈现方式会有些差异。",
+        "ContentID": "12",
+        "AuthorName": "测试作者乙",
+        "Url": "https://www.zhihu.com/question/9100/answer/101?utm_medium=openapi_platform"
+      },
+      "irrelevant": {
+        "Title": "一加手机送长辈",
+        "ContentText": "新款手机续航长，适合日常通话和拍照。",
+        "ContentID": "13",
+        "AuthorName": "测试作者丙",
+        "Url": "https://www.zhihu.com/question/9100/answer/102?utm_medium=openapi_platform"
+      },
+      "empty": []
+    },
+    {
+      "id": "talkback",
+      "query": "安卓手机如何开启 TalkBack？",
+      "high": {
+        "Title": "安卓手机开启 TalkBack 的教程",
+        "ContentText": "进入安卓的无障碍设置，选择 TalkBack 后打开开关。",
+        "ContentID": "21",
+        "AuthorName": "测试作者甲",
+        "Url": "https://www.zhihu.com/question/9101/answer/100?utm_medium=openapi_platform"
+      },
+      "partial": {
+        "Title": "安卓读屏功能怎么用",
+        "ContentText": "不同安卓品牌会为读屏提供各自的辅助选项。",
+        "ContentID": "22",
+        "AuthorName": "测试作者乙",
+        "Url": "https://www.zhihu.com/question/9101/answer/101?utm_medium=openapi_platform"
+      },
+      "irrelevant": {
+        "Title": "长辈手机配置推荐",
+        "ContentText": "老年人使用这款安卓手机可以拍清楚家人照片。",
+        "ContentID": "23",
+        "AuthorName": "测试作者丙",
+        "Url": "https://www.zhihu.com/question/9101/answer/102?utm_medium=openapi_platform"
+      },
+      "empty": []
+    },
+    {
+      "id": "screen",
+      "query": "老人如何使用手机屏幕朗读？",
+      "high": {
+        "Title": "手机屏幕阅读器操作步骤",
+        "ContentText": "进入辅助功能并选择屏幕朗读，点击按钮开始读出屏幕文字。",
+        "ContentID": "31",
+        "AuthorName": "测试作者甲",
+        "Url": "https://www.zhihu.com/question/9102/answer/100?utm_medium=openapi_platform"
+      },
+      "partial": {
+        "Title": "手机读屏怎么用",
+        "ContentText": "不同手机系统都能提供读屏功能。",
+        "ContentID": "32",
+        "AuthorName": "测试作者乙",
+        "Url": "https://www.zhihu.com/question/9102/answer/101?utm_medium=openapi_platform"
+      },
+      "irrelevant": {
+        "Title": "手机语音助手适合长辈",
+        "ContentText": "打开音乐应用就有语音反馈，语音助手还能帮忙播放歌曲。",
+        "ContentID": "33",
+        "AuthorName": "测试作者丙",
+        "Url": "https://www.zhihu.com/question/9102/answer/102?utm_medium=openapi_platform"
+      },
+      "empty": []
+    },
+    {
+      "id": "buy",
+      "query": "老年人手机选购建议。",
+      "high": {
+        "Title": "长辈手机选购与预算对比",
+        "ContentText": "选择手机前，按预算做手机选购，比较续航、保修和售后。",
+        "ContentID": "41",
+        "AuthorName": "测试作者甲",
+        "Url": "https://www.zhihu.com/question/9103/answer/100?utm_medium=openapi_platform"
+      },
+      "partial": {
+        "Title": "如何比较老年人手机选购方案",
+        "ContentText": "手机选购方案每年都会有变化。",
+        "ContentID": "42",
+        "AuthorName": "测试作者乙",
+        "Url": "https://www.zhihu.com/question/9103/answer/101?utm_medium=openapi_platform"
+      },
+      "irrelevant": {
+        "Title": "老人常用手机软件",
+        "ContentText": "教家里长辈使用手机给孩子发照片和消息。",
+        "ContentID": "43",
+        "AuthorName": "测试作者丙",
+        "Url": "https://www.zhihu.com/question/9103/answer/102?utm_medium=openapi_platform"
+      },
+      "empty": []
+    },
+    {
+      "id": "community",
+      "query": "如何查询社区活动通知？",
+      "high": {
+        "Title": "怎么查询社区活动通知",
+        "ContentText": "社区活动公告通常发布在社区公众号，在活动栏查看报名方式和地点。",
+        "ContentID": "51",
+        "AuthorName": "测试作者甲",
+        "Url": "https://www.zhihu.com/question/9104/answer/100?utm_medium=openapi_platform"
+      },
+      "partial": {
+        "Title": "如何查询社区活动通知",
+        "ContentText": "各社区活动通知的样式略有不同。",
+        "ContentID": "52",
+        "AuthorName": "测试作者乙",
+        "Url": "https://www.zhihu.com/question/9104/answer/101?utm_medium=openapi_platform"
+      },
+      "irrelevant": {
+        "Title": "社区适老化改造指南",
+        "ContentText": "长辈可以填写申请表，预约上门做适老化改造。",
+        "ContentID": "53",
+        "AuthorName": "测试作者丙",
+        "Url": "https://www.zhihu.com/question/9104/answer/102?utm_medium=openapi_platform"
+      },
+      "empty": []
+    },
+    {
+      "id": "lecture",
+      "query": "社区健康讲座什么时候举办？",
+      "high": {
+        "Title": "社区健康讲座举办时间",
+        "ContentText": "本测试样例的社区健康讲座将于周三上午举行，报名以社区公告为准。",
+        "ContentID": "61",
+        "AuthorName": "测试作者甲",
+        "Url": "https://www.zhihu.com/question/9105/answer/100?utm_medium=openapi_platform"
+      },
+      "partial": {
+        "Title": "如何查看社区健康讲座",
+        "ContentText": "各地的健康讲座主题和参与人群会有所不同。",
+        "ContentID": "62",
+        "AuthorName": "测试作者乙",
+        "Url": "https://www.zhihu.com/question/9105/answer/101?utm_medium=openapi_platform"
+      },
+      "irrelevant": {
+        "Title": "社区弄堂改造公告",
+        "ContentText": "本社区将检查路灯，老人散步时请绕行。",
+        "ContentID": "63",
+        "AuthorName": "测试作者丙",
+        "Url": "https://www.zhihu.com/question/9105/answer/102?utm_medium=openapi_platform"
+      },
+      "empty": []
+    },
+    {
+      "id": "volume",
+      "query": "如何调大手机音量？",
+      "high": {
+        "Title": "调大手机音量的步骤",
+        "ContentText": "进入手机设置，选择媒体音量，拖动滑块向右。",
+        "ContentID": "71",
+        "AuthorName": "测试作者甲",
+        "Url": "https://www.zhihu.com/question/9106/answer/100?utm_medium=openapi_platform"
+      },
+      "partial": {
+        "Title": "手机音量怎么调",
+        "ContentText": "不同品牌的手机音量面板外观略有差别。",
+        "ContentID": "72",
+        "AuthorName": "测试作者乙",
+        "Url": "https://www.zhihu.com/question/9106/answer/101?utm_medium=openapi_platform"
+      },
+      "irrelevant": {
+        "Title": "手机语音输入怎么用",
+        "ContentText": "打开手机键盘，点击麦克风进入语音输入。",
+        "ContentID": "73",
+        "AuthorName": "测试作者丙",
+        "Url": "https://www.zhihu.com/question/9106/answer/102?utm_medium=openapi_platform"
+      },
+      "empty": []
+    },
+    {
+      "id": "dictation",
+      "query": "如何使用手机语音输入？",
+      "high": {
+        "Title": "手机语音输入操作指南",
+        "ContentText": "打开手机的键盘，点击麦克风按钮开启语音输入，说出要发送的文字。",
+        "ContentID": "81",
+        "AuthorName": "测试作者甲",
+        "Url": "https://www.zhihu.com/question/9107/answer/100?utm_medium=openapi_platform"
+      },
+      "partial": {
+        "Title": "手机语音输入怎么用",
+        "ContentText": "不同品牌的语音输入效果会有差异。",
+        "ContentID": "82",
+        "AuthorName": "测试作者乙",
+        "Url": "https://www.zhihu.com/question/9107/answer/101?utm_medium=openapi_platform"
+      },
+      "irrelevant": {
+        "Title": "老人如何调大手机字体",
+        "ContentText": "打开手机显示设置，选择字体大小并拖动滑块。",
+        "ContentID": "83",
+        "AuthorName": "测试作者丙",
+        "Url": "https://www.zhihu.com/question/9107/answer/102?utm_medium=openapi_platform"
+      },
+      "empty": []
+    }
+  ]
+}

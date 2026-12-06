@@ -1,0 +1,44 @@
+{
+  "Code": 0,
+  "Message": "success",
+  "Data": {
+    "HasMore": false,
+    "SearchHashId": "1742822400-knowledge-fixture",
+    "Items": [
+      {
+        "Title": "异地就医备案怎么办理？",
+        "ContentType": "Answer",
+        "ContentID": "1001",
+        "ContentText": "先在“国家医保服务平台”APP 上办理异地就医备案，选择参保地和就医地，提交后一般 1-2 个工作日审核。备案成功后，在就医地联网医院可以直接结算。",
+        "Url": "https://www.zhihu.com/question/1001/answer/2001?utm_medium=openapi_platform&utm_source=fixture",
+        "CommentCount": 12,
+        "VoteUpCount": 328,
+        "AuthorName": "医保小助手",
+        "AuthorAvatar": "",
+        "AuthorBadge": "",
+        "AuthorBadgeText": "医保话题优秀回答者",
+        "EditTime": 1740000000,
+        "CommentInfoList": [],
+        "AuthorityLevel": "2",
+        "RankingScore": 0.98
+      },
+      {
+        "Title": "退休后跟子女住外地，看病怎么报销",
+        "ContentType": "Article",
+        "ContentID": "1002",
+        "ContentText": "退休后长期在外地居住，可以先做异地长期居住备案，再在居住地的定点医院看病，报销比例按参保地政策执行。",
+        "Url": "https://zhuanlan.zhihu.com/p/1002?utm_medium=openapi_platform&utm_source=fixture",
+        "CommentCount": 5,
+        "VoteUpCount": 96,
+        "AuthorName": "社保观察",
+        "AuthorAvatar": "",
+        "AuthorBadge": "",
+        "AuthorBadgeText": "",
+        "EditTime": 1730000000,
+        "CommentInfoList": [],
+        "AuthorityLevel": "3",
+        "RankingScore": 0.91
+      }
+    ]
+  }
+}
