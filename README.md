@@ -18,6 +18,8 @@ $env:KNOWLEDGE_MODE = 'curated'
 
 打开 <http://127.0.0.1:8000/> 体验网页。API 文档位于 <http://127.0.0.1:8000/docs>，健康检查位于 <http://127.0.0.1:8000/health>。用 Ctrl+C 停止服务。
 
+网址在https://elder-assistants-361009-10-1390982982.sh.run.tcloudbase.com
+
 macOS/Linux 使用 `python3 -m venv .venv`，将上述 Python 路径改为 `.venv/bin/python`。安装文件分为 `requirements.txt`（允许版本范围）与 `requirements-lock.txt`（本次实测完整版本）；团队复现优先使用后者。Python 与平台升级后需重新验证。
 
 ## 演示 API
@@ -111,16 +113,5 @@ presentation/            Person 5 工作入口说明
 这是比赛演示版本。会话默认闲置 30 分钟后失效，最多 500 个，每个保存最近 20 条消息。数据保存在单个进程的内存中，进程退出后清空。目前没有登录、持久化或应用层公网限流。公开演示时请在托管平台或模型供应商侧控制访问和额度。
 
 Mock 意图识别使用少量规则，不能代表真实老人、方言或断续表达的普遍准确率。安全层采用保守关键词和模型分类复核，可能误拦截或漏检；不构成医疗或金融产品认证。系统不执行预约、购买、转账等操作。模块设计与范围见 [架构说明](docs/ARCHITECTURE.md) 和 [资料阅读 API](docs/INFORMATION_API_GUIDE.md)。
-
-
-## 五人分工与协作
-
-| 成员 | 负责范围 | 现在可以开始的工作 |
-| --- | --- | --- |
-| Person 1 | 统筹、架构、AI 核心和集成 | 维护核心接口、确认流程和跨模块集成 |
-| Person 2 | 语音识别与合成 | 按 `backend/app/integrations/speech/` 的协议实现并测试 ASR/TTS |
-| Person 3 | 知识检索与来源 | 按 `backend/app/integrations/knowledge/` 的协议接入真实检索与可核查来源 |
-| Person 4 | 前端与适老交互 | 按 `docs/interfaces.md` 实现文字、来源、追问和确认界面 |
-| Person 5 | 用户研究、测试与展示 | 维护场景、测试记录与演示材料，核实素材授权 |
 
 从 main 创建功能分支，通过 Pull Request 合并。接口变更需同步调用方、文档及测试。详见 [团队协作方案](TEAM_PLAN.md)。
